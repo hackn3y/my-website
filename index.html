@@ -55,7 +55,6 @@
     </script>
 
     <script src="https://js.stripe.com/v3/" defer></script>
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <style>
         :root {
             --bg-primary: #0a0a0a;
@@ -276,7 +275,7 @@
         /* Nav link colors: default orange, visited a distinct warm variant */
         :root {
             --nav-link-color: var(--accent-primary); /* orange */
-            --nav-link-visited: #c85a00; /* darker warm orange (not purple) */
+            --nav-link-visited: var(--accent-primary); /* darker warm orange (not purple) */
         }
 
         nav a {
@@ -291,7 +290,7 @@
         }
 
         nav a:visited {
-            color: var(--nav-link-visited);
+            color: var(--accent-primary);
         }
 
         .zoom-container {
@@ -1913,7 +1912,7 @@
     <section id="contact">
         <div class="container">
             <h2 class="section-title">Get In Touch</h2>
-            <form class="contact-form" name="contact" method="POST" action="/thank-you.html" netlify netlify-recaptcha>
+            <form class="contact-form" name="contact" method="POST" action="/thank-you.html" data-netlify="true" data-netlify-recaptcha="true">
                 <input type="hidden" name="form-name" value="contact">
                 <div class="form-group">
                     <label for="name">Name</label>
