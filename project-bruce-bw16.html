@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An embedded systems engineering project extending the LILYGO T-Embed's Bruce firmware with a BW16 companion radio, I²C protocol and 5 GHz Wi-Fi discovery.">
+    <meta name="author" content="Ryan Hackney">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://ryanhackney.com/project-bruce-bw16.html">
+    <meta property="og:title" content="Bruce-BW16 Dual-Band Wi-Fi Scanner | Ryan Hackney">
+    <meta property="og:description" content="An embedded systems engineering project extending the LILYGO T-Embed's Bruce firmware with a BW16 companion radio, I²C protocol and 5 GHz Wi-Fi discovery.">
+    <meta property="og:image" content="https://ryanhackney.com/images/bruce-bw16/setup-social.jpg">
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://ryanhackney.com/project-bruce-bw16.html">
+    <meta property="twitter:title" content="Bruce-BW16 Dual-Band Wi-Fi Scanner | Ryan Hackney">
+    <meta property="twitter:description" content="An embedded systems engineering project extending the LILYGO T-Embed's Bruce firmware with a BW16 companion radio, I²C protocol and 5 GHz Wi-Fi discovery.">
+    <meta property="twitter:image" content="https://ryanhackney.com/images/bruce-bw16/setup-social.jpg">
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Bruce-BW16 Dual-Band Wi-Fi Scanner | Ryan Hackney">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://ryanhackney.com/project-bruce-bw16.html">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:image:alt" content="T-Embed displaying combined results beside the independently powered BW16">
+    <meta property="og:image:alt" content="T-Embed and BW16 linked over I²C with independent companion power">
+    <title>Bruce-BW16 Dual-Band Wi-Fi Scanner | Ryan Hackney</title>
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --accent-primary: #ff6b35;
+            --accent-hover: #ff4500;
+            --border-color: #333;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+        body.light-mode {
+            --bg-primary: #fff;
+            --bg-secondary: #f8f9fa;
+            --text-primary: #1a1a1a;
+            --text-secondary: #555;
+            --border-color: #dee2e6;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.8;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+        }
+        #site-header-placeholder { display: none; }
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0.5rem 5%;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .nav-center { display: flex; justify-content: center; flex: 1 1 auto; }
+        .nav-controls { display: flex; align-items: center; gap: 0.6rem; flex: 0 0 auto; min-width: 60px; }
+        nav ul { display: flex; flex-wrap: wrap; gap: 2rem; margin: 0; padding: 0; list-style: none; }
+        nav a { color: var(--accent-primary); text-decoration: none; transition: color 0.2s; }
+        nav a:hover { color: var(--accent-hover); }
+        nav a:visited { color: var(--accent-primary); }
+        .theme-toggle, .cart-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            color: var(--text-primary);
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+        }
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            padding: 0.5rem;
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+            z-index: 1001;
+        }
+        .hamburger-line { width: 24px; height: 2px; background: var(--text-primary); }
+        .hamburger.active .hamburger-line:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .hamburger.active .hamburger-line:nth-child(2) { opacity: 0; }
+        .hamburger.active .hamburger-line:nth-child(3) { transform: rotate(-45deg) translate(7px, -6px); }
+        .cart-badge { position: relative; }
+        .cart-badge .badge {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            color: white;
+            background: var(--accent-primary);
+            border-radius: 999px;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sr-only {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: -1px !important;
+            overflow: hidden !important;
+            clip: rect(0, 0, 0, 0) !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+        }
+        .project-detail { margin-top: 4rem; margin-bottom: 4rem; }
+        .back-link, .project-content a { color: var(--accent-primary); }
+        .back-link { display: inline-block; margin-bottom: 2rem; font-weight: 600; }
+        .project-detail h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.2; margin-bottom: 1rem; }
+        .project-meta {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--border-color);
+        }
+        .project-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+        .tag {
+            padding: 0.25rem 0.75rem;
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            font-size: 0.9rem;
+        }
+        .project-content { font-size: 1.05rem; }
+        .project-content p, .project-content li { color: var(--text-secondary); }
+        .project-content h2 { margin: 2.5rem 0 1rem; }
+        .project-content h3 { margin: 1.5rem 0 0.75rem; }
+        .project-content ul { padding-left: 2rem; }
+        .project-content li { margin-bottom: 0.5rem; }
+        .project-content img { display: block; width: 100%; height: auto; margin: 2rem 0; border-radius: 12px; }
+        .project-content figcaption { color: var(--text-secondary); font-size: 0.9rem; text-align: center; }
+        .highlight-box {
+            margin: 2rem 0;
+            padding: 1.25rem 1.5rem;
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 0 8px 8px 0;
+        }
+        footer {
+            padding: 2rem 5%;
+            text-align: center;
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+        }
+        .social-links { display: flex; justify-content: center; gap: 1rem; margin-top: 0.75rem; }
+        .social-links a { color: var(--accent-primary); }
+        @media (max-width: 768px) {
+            .hamburger { display: flex; }
+            .nav-center {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                right: 0;
+                max-height: 0;
+                overflow: hidden;
+                background: transparent;
+                transition: max-height 0.3s ease, background 0.3s ease;
+                z-index: 1000;
+            }
+            .nav-center.active {
+                max-height: 500px;
+                overflow-y: auto;
+                background: var(--bg-secondary);
+                border-bottom: 1px solid var(--border-color);
+            }
+            .nav-center ul { flex-direction: column; gap: 0; }
+            .nav-center ul li { border-bottom: 1px solid var(--border-color); }
+            .nav-center ul li a { display: block; padding: 1rem 5%; }
+            .nav-inner { gap: 0.5rem; }
+            .project-detail { margin-top: 2rem; margin-bottom: 2rem; }
+        }
+    </style>
+    <link rel="stylesheet" href="content-layout.css">
+    <link rel="stylesheet" href="bruce-bw16.css">
+</head>
+<body>
+    <div id="site-header-placeholder" aria-hidden="true"></div>
+
+    <article class="project-detail">
+        <a href="index.html#projects" class="back-link">← Back to Projects</a>
+        <h1>Bruce-BW16 — Dual-Band Wi-Fi Scanner</h1>
+        <div class="project-meta">
+            Ryan Hackney · December 25, 2026 · Embedded systems &amp; wireless diagnostics
+            <div class="project-tags"><span class="tag">C/C++</span> <span class="tag">ESP32-S3</span> <span class="tag">FreeRTOS</span> <span class="tag">I²C</span> <span class="tag">Wi-Fi</span></div>
+        </div>
+        <div class="project-content">
+            <div class="status"><strong>Hardware validated</strong> · I²C with Bruce-BW16 v0.8.4 and BW16 v0.8.1<br>
+                <strong>Experimental</strong> · v0.9 USB host compiled and simulated only<br>
+                <a href="https://github.com/hackn3y/bruce-bw16">View fork on GitHub</a> · <a href="blog-post-bruce-bw16.html">Read the build story</a>
+            </div>
+            <div class="hardware-lead">
+                <div>
+                    <p>I extended Bruce on the LILYGO T-Embed CC1101 Plus to discover 5 GHz networks in authorized test environments. The ESP32-S3 handles 2.4 GHz. A Realtek BW16 adds the second band.</p>
+                    <p>I chose the shared I²C bus to preserve the installed nRF24 radio, then tested all five scan modes on hardware. The companion answered pings mid-scan, and native scanning still worked with the BW16 disconnected.</p>
+                    <a href="#partition">How I caught a 7,344-byte USB build overrun ↓</a>
+                </div>
+                <figure class="hardware-photo">
+                <a href="images/bruce-bw16/bw16-working-setup-1600.webp" aria-label="Enlarge photo of T-Embed displaying combined results beside the independently powered BW16">
+                    <img src="images/bruce-bw16/bw16-working-setup-640.webp" srcset="images/bruce-bw16/bw16-working-setup-640.webp 640w, images/bruce-bw16/bw16-working-setup-1200.webp 1200w"
+                         sizes="(max-width: 740px) 90vw, 680px" width="2048" height="1542"
+                         fetchpriority="high" decoding="async" alt="T-Embed displaying combined results beside the independently powered BW16">
+                    <span aria-hidden="true">Enlarge ↗</span>
+                </a>
+                <figcaption>The ESP32-S3 found 2.4 GHz networks and the BW16 added 5 GHz results over I²C. The white USB cable powers the companion independently.</figcaption>
+            </figure>
+            </div>
+            <figure>
+                <div class="circuit">
+                    <div><strong>T-Embed CC1101 Plus</strong>ESP32-S3 · Bruce v0.8.4<br>Native 2.4 GHz scan<br>Scanner UI &amp; protocol client<hr>nRF24 · CC1101 · PN532<br>BQ25896 power management</div>
+                    <div class="bus"><strong>3.3 V I²C · 0x2A</strong>GPIO8 ↔ PA26 (SDA)<br>GPIO18 ↔ PA25 (SCL)<br>Common ground</div>
+                    <div><strong>BW16-Kit v0.8.1</strong>Realtek RTL8720DN<br>FreeRTOS scan worker<br>2.4 GHz + 5 GHz<hr>↑ Independent USB power</div>
+                </div>
+                <figcaption>The tested I²C architecture preserves the installed nRF24 radio and existing board functions. The BW16 draws no power from the expansion port.</figcaption>
+            </figure>
+            <h2>Engineering challenge</h2>
+            <p>The obvious solution was to connect the external radio over UART. However, research into the T-Embed Plus board and its installed nRF24 shield identified a conflict: the ESP32-S3's GPIO43/44 UART signals are also used for the nRF24 CE/CSN functions. Sharing those nets without electrical isolation could compromise peripheral operation.</p>
+            <p>Rather than removing the existing radio or committing to an irreversible board modification, I moved the companion link to the existing I²C expansion interface. This preserved the original hardware design while introducing a new challenge: reliable transport of variable-length network records over a shared embedded bus.</p>
+            <div class="photo-pair"><figure class="hardware-photo">
+                <a href="images/bruce-bw16/tembed-nrf24-shield-1600.webp" aria-label="Enlarge photo of Installed nRF24 shield and antenna lead on the T-Embed">
+                    <img src="images/bruce-bw16/tembed-nrf24-shield-640.webp" srcset="images/bruce-bw16/tembed-nrf24-shield-640.webp 640w, images/bruce-bw16/tembed-nrf24-shield-1200.webp 1200w"
+                         sizes="(max-width: 740px) 90vw, 540px" width="1542" height="2048"
+                         loading="lazy" decoding="async" alt="Installed nRF24 shield and antenna lead on the T-Embed">
+                    <span aria-hidden="true">Enlarge ↗</span>
+                </a>
+                <figcaption>The shield uses GPIO43 and GPIO44 for control. Choosing I²C kept both lines available to the nRF24.</figcaption>
+            </figure><figure class="hardware-photo">
+                <a href="images/bruce-bw16/bw16-development-board-1600.webp" aria-label="Enlarge photo of BW16 development board with the RTL8720DN module and power LED lit">
+                    <img src="images/bruce-bw16/bw16-development-board-640.webp" srcset="images/bruce-bw16/bw16-development-board-640.webp 640w, images/bruce-bw16/bw16-development-board-1200.webp 1200w"
+                         sizes="(max-width: 740px) 90vw, 540px" width="1542" height="2048"
+                         loading="lazy" decoding="async" alt="BW16 development board with the RTL8720DN module and power LED lit">
+                    <span aria-hidden="true">Enlarge ↗</span>
+                </a>
+                <figcaption>I tested the BW16 on its own first. One dual-band scan took about 4.4 seconds.</figcaption>
+            </figure></div>
+            <h2>Hardware and architecture</h2>
+            <table>
+                <thead><tr><th scope="col">Component</th><th scope="col">Role</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">LILYGO T-Embed CC1101 Plus (K268-B-02, reported identification)</th><td>Host, screen, encoder, native 2.4 GHz radio</td></tr>
+                    <tr><th scope="row">ESP32-S3</th><td>Primary processor running modified Bruce firmware</td></tr>
+                    <tr><th scope="row">Ai-Thinker BW16-Kit / Realtek RTL8720DN</th><td>Companion dual-band Wi-Fi scanning</td></tr>
+                    <tr><th scope="row">nRF24 shield V1.1</th><td>Existing 2.4 GHz RF peripheral</td></tr>
+                    <tr><th scope="row">CC1101</th><td>Existing sub-GHz RF peripheral</td></tr>
+                    <tr><th scope="row">PN532</th><td>Existing NFC peripheral</td></tr>
+                    <tr><th scope="row">BQ25896 and battery-management circuitry</th><td>Existing power management</td></tr>
+                    <tr><th scope="row">CH340 USB-to-UART bridge</th><td>Companion programming/debug interface and experimental USB-host target</td></tr>
+                </tbody>
+            </table>
+            <h3>Shared bus and power</h3>
+            <ul>
+                <li>Bruce accesses the existing system I²C bus through its lease mechanism rather than reinitializing the shared bus.</li>
+                <li>GPIO43/44 remain allocated to their existing functions.</li>
+            </ul>
+            <p>The ESP32 handles the interface, command scheduling, data validation and native Wi-Fi scans. The BW16 handles its radio scans in a dedicated FreeRTOS worker and returns results over I²C. Combined mode sequentially scans native 2.4 GHz and external 5 GHz, then displays a consolidated list.</p>
+            <p>Physical connector orientation and rail capability are board-revision dependent; this description is not a universal wiring guide.</p>
+            <figure class="hardware-photo">
+                <a href="images/bruce-bw16/bw16-i2c-wiring-1600.webp" aria-label="Enlarge photo of Jumper leads between the T-Embed expansion port and BW16 header">
+                    <img src="images/bruce-bw16/bw16-i2c-wiring-640.webp" srcset="images/bruce-bw16/bw16-i2c-wiring-640.webp 640w, images/bruce-bw16/bw16-i2c-wiring-1200.webp 1200w"
+                         sizes="(max-width: 740px) 90vw, 540px" width="2048" height="1542"
+                         loading="lazy" decoding="async" alt="Jumper leads between the T-Embed expansion port and BW16 header">
+                    <span aria-hidden="true">Enlarge ↗</span>
+                </a>
+                <figcaption>SDA, SCL and a common ground connect the boards. The T-Embed expansion power pin stays unused.</figcaption>
+            </figure>
+            <h2>Implemented functionality</h2>
+            <ul>
+                <li>Five scanning modes: combined ESP32 2.4 GHz + BW16 5 GHz; native ESP32 2.4 GHz; BW16 5 GHz; BW16 2.4 GHz; BW16 dual-band.</li>
+                <li>RSSI-sorted network results with separate entries for identical SSIDs on different BSSIDs.</li>
+                <li>Network details: SSID, BSSID, RSSI, channel, band, authentication and radio source.</li>
+                <li>Scan-progress overlays, explicit rescan, responsive BW16 polling and native asynchronous scanning.</li>
+                <li>Cached results navigation: closing details returns to the existing list rather than initiating a new scan.</li>
+                <li>Native-only operation when the companion is absent, including a clear warning in combined mode.</li>
+                <li>Serial diagnostics for discovery, firmware version, scan initiation, status, count, individual records, raw records and chunk retrieval.</li>
+                <li>Existing radio, NFC and battery functionality retained in the tested configuration.</li>
+                <li>Experimental UART proof of concept retained separately; not the recommended connection with the installed nRF24 shield.</li>
+            </ul>
+            <div class="photo-pair"><figure class="hardware-photo">
+                <a href="images/bruce-bw16/scanner-menu-1600.webp" aria-label="Enlarge photo of Wi-Fi mode menu with native ESP32 scanning selected">
+                    <img src="images/bruce-bw16/scanner-menu-640.webp" srcset="images/bruce-bw16/scanner-menu-640.webp 640w, images/bruce-bw16/scanner-menu-1200.webp 1200w"
+                         sizes="(max-width: 740px) 90vw, 540px" width="2048" height="1542"
+                         loading="lazy" decoding="async" alt="Wi-Fi mode menu with native ESP32 scanning selected">
+                    <span aria-hidden="true">Enlarge ↗</span>
+                </a>
+                <figcaption>I tested all five modes, including native 2.4 GHz operation with the companion unplugged.</figcaption>
+            </figure><figure class="hardware-photo">
+                <a href="images/bruce-bw16/scanner-active-1600.webp" aria-label="Enlarge photo of Progress overlay during a BW16 5 GHz scan">
+                    <img src="images/bruce-bw16/scanner-active-640.webp" srcset="images/bruce-bw16/scanner-active-640.webp 640w, images/bruce-bw16/scanner-active-1200.webp 1200w"
+                         sizes="(max-width: 740px) 90vw, 540px" width="2048" height="1542"
+                         loading="lazy" decoding="async" alt="Progress overlay during a BW16 5 GHz scan">
+                    <span aria-hidden="true">Enlarge ↗</span>
+                </a>
+                <figcaption>The BW16 acknowledges the request before its worker starts scanning. The host can still poll for progress.</figcaption>
+            </figure></div>
+            <h2>Protocol design</h2>
+            <p>The stable companion firmware is BW16 v0.8.1, protocol version 8; the stable host release is Bruce-BW16 v0.8.4.</p>
+            <p>The protocol uses fixed 64-byte response frames, a 10-byte header, a maximum 54-byte payload, request/transaction identity and scan-generation tracking. Commands cover detection, ping, information, scan start, status, count and result retrieval. The host checks response kind, version, length and transaction identity; scan generations provide context for the result set.</p>
+            <figure>
+                <ol class="flow">
+                    <li>Host requests scan</li>
+                    <li>BW16 acknowledges</li>
+                    <li>Worker starts scan</li>
+                    <li>Host polls status</li>
+                    <li>Generation completes</li>
+                    <li>Host reads individual records</li>
+                    <li>UI shows list and details</li>
+                </ol>
+                <figcaption>Protocol 8 keeps the command channel available while the radio scans.</figcaption>
+            </figure>
+            <p>The compact binary network record contains:</p>
+            <table>
+                <thead><tr><th scope="col">Field</th><th scope="col">Bytes</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">BSSID</th><td>6</td></tr>
+                    <tr><th scope="row">Channel</th><td>1</td></tr>
+                    <tr><th scope="row">Signed RSSI</th><td>1</td></tr>
+                    <tr><th scope="row">Security enumeration</th><td>4</td></tr>
+                    <tr><th scope="row">Band</th><td>1</td></tr>
+                    <tr><th scope="row">SSID byte length</th><td>1</td></tr>
+                    <tr><th scope="row">SSID bytes</th><td>Up to 32</td></tr>
+                </tbody>
+            </table>
+            <p>The maximum record payload is 46 bytes. The layout supports 32-byte SSIDs; full end-to-end capture of every possible SSID length, including hidden/non-ASCII cases, still requires broader hardware validation. </p>
+            <p>Chunk retrieval allows at most 51 data bytes, because three metadata bytes consume part of the 54-byte payload. The GUI uses individual records rather than rebuilding results from chunks.</p>
+            <p>The scan service acknowledges requests before commencing radio work. Its separate worker allows command processing and status requests to continue during scans. Timeout handling, duplicate-request handling and transaction validation reduce stale reply ambiguity. Exhaustive wraparound, recovery and race-condition testing remains outstanding.</p>
+            <h2>Debugging and implementation history</h2>
+            <table>
+                <thead><tr><th scope="col">Milestone</th><th scope="col">Engineering result</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">v0.1–0.3</th><td>Standalone BW16 serial POC; initial zero-result issue resolved by waiting for the SDK scan completion callback. Confirmed channels 6 and 161.</td></tr>
+                    <tr><th scope="row">v0.4</th><td>I²C slave discovery, ping and firmware information verified at 0x2A; repeated text exposed framing issue.</td></tr>
+                    <tr><th scope="row">v0.5 / v0.5.1</th><td>Fixed-width framing and scan retrieval; diagnosed invalid numeric output caused by incorrect variadic forwarding in the USB serial wrapper; added explicit errors.</td></tr>
+                    <tr><th scope="row">v0.6</th><td>FreeRTOS scan worker, acknowledgement before scanning, transaction echoes, generations and protocol checks. Hardware logs verified communication remained responsive during scanning.</td></tr>
+                    <tr><th scope="row">v0.7</th><td>Reusable scanner backend and five-mode GUI, including native fallback.</td></tr>
+                    <tr><th scope="row">v0.8 / v0.8.1</th><td>Binary records, full-width security values, raw diagnostics, corrected chunk limits and GUI improvements.</td></tr>
+                    <tr><th scope="row">v0.8.2</th><td>Corrected Base64 padding, normalized authentication labels, added asynchronous native scanning.</td></tr>
+                    <tr><th scope="row">v0.8.3 / v0.8.4</th><td>Explicit GUI state transitions, cached result navigation, compact details layout, stable release preparation.</td></tr>
+                    <tr><th scope="row">v0.9</th><td>Experimental USB-host compile POC and parser/session work; physical USB operation remains unverified.</td></tr>
+                </tbody>
+            </table>
+            <h2>Verification and outcomes</h2>
+            <div class="photo-pair"><figure class="hardware-photo">
+                <a href="images/bruce-bw16/scanner-combined-results-1600.webp" aria-label="Enlarge photo of Combined list showing ESP32 and BW16 results at −45 and −53 dBm">
+                    <img src="images/bruce-bw16/scanner-combined-results-640.webp" srcset="images/bruce-bw16/scanner-combined-results-640.webp 640w, images/bruce-bw16/scanner-combined-results-1200.webp 1200w"
+                         sizes="(max-width: 740px) 90vw, 540px" width="2048" height="1542"
+                         loading="lazy" decoding="async" alt="Combined list showing ESP32 and BW16 results at −45 and −53 dBm">
+                    <span aria-hidden="true">Enlarge ↗</span>
+                </a>
+                <figcaption>The list identifies the source radio for each result and sorts by signal strength.</figcaption>
+            </figure><figure class="hardware-photo">
+                <a href="images/bruce-bw16/scanner-network-details-1600.webp" aria-label="Enlarge photo of ESP32 channel 6 details with the BSSID masked">
+                    <img src="images/bruce-bw16/scanner-network-details-640.webp" srcset="images/bruce-bw16/scanner-network-details-640.webp 640w, images/bruce-bw16/scanner-network-details-1200.webp 1200w"
+                         sizes="(max-width: 740px) 90vw, 540px" width="2048" height="1542"
+                         loading="lazy" decoding="async" alt="ESP32 channel 6 details with the BSSID masked">
+                    <span aria-hidden="true">Enlarge ↗</span>
+                </a>
+                <figcaption>Returning from details restores the cached list. Only Rescan requests a fresh scan from that list.</figcaption>
+            </figure></div>
+            <p>Testing included compilation, serial diagnostics, physical two-board operation and hands-on GUI checks. These results reflect the observed project tests, not certification or exhaustive coverage.</p>
+            <table>
+                <thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">BW16 standalone 2.4 GHz, 5 GHz and dual-band discovery</th><td>Hardware pass</td></tr>
+                    <tr><th scope="row">I²C discovery, ping, info, scan acknowledgements</th><td>Hardware pass</td></tr>
+                    <tr><th scope="row">Status while scanning, count and individual record retrieval</th><td>Hardware pass</td></tr>
+                    <tr><th scope="row">Example dual-band discovery on channels 6 and 161</th><td>Hardware pass</td></tr>
+                    <tr><th scope="row">Out-of-range record/chunk errors</th><td>Hardware pass</td></tr>
+                    <tr><th scope="row">Correct Wi-Fi names and security labels after host fixes</th><td>Hardware pass</td></tr>
+                    <tr><th scope="row">All five GUI modes</th><td>Hardware pass</td></tr>
+                    <tr><th scope="row">Duplicate SSIDs differentiated by BSSID</th><td>Hardware pass</td></tr>
+                    <tr><th scope="row">Rescan and return from details to cached results</th><td>Hardware pass</td></tr>
+                    <tr><th scope="row">Native-only fallback without BW16</th><td>Hardware pass</td></tr>
+                    <tr><th scope="row">BW16 reconnect and subsequent scanning</th><td>Hardware pass</td></tr>
+                    <tr><th scope="row">Back during scanning</th><td>UI behavior tested; actual radio-level abort not established</td></tr>
+                    <tr><th scope="row">nRF24 spectrum analyzer</th><td>Basic hardware pass</td></tr>
+                    <tr><th scope="row">CC1101 reception of own remote-control signals</th><td>Basic hardware pass</td></tr>
+                    <tr><th scope="row">PN532 NFC</th><td>Firmware response and later physical tag read observed</td></tr>
+                    <tr><th scope="row">Battery monitoring</th><td>Basic percentage reporting observed</td></tr>
+                    <tr><th scope="row">USB host, CDC-ACM and CH34x driver linkage</th><td>Compile pass</td></tr>
+                    <tr><th scope="row">Production USB parser and simulated session tests</th><td>Host-side pass as reported</td></tr>
+                    <tr><th scope="row">Physical USB enumeration / single-cable operation</th><td>Not verified</td></tr>
+                    <tr><th scope="row">Extended stress, transaction wraparound and arbitrary SSIDs</th><td>Further testing needed</td></tr>
+                </tbody>
+            </table>
+            <figure>
+                <pre>&gt; wire bw16 i2c detect
+OK: BW16 I2C device detected at 0x2A
+&gt; wire bw16 i2c ping
+PONG BW16_POC=0.8.1
+&gt; wire bw16 i2c scandual
+I2C_SCAN_START ACK
+&gt; wire bw16 i2c scanstatus
+I2C_SCAN_STATUS state=0 count=2 generation=19
+&gt; wire bw16 i2c record 0
+[BSSID redacted] 6 -50 WPA2-PSK 24 [SSID redacted]
+&gt; wire bw16 i2c record 1
+[BSSID redacted] 161 -54 WPA2-PSK 5 [SSID redacted]</pre>
+                <figcaption>Sanitized transcription of a hardware test on channels 6 and 161. Network identifiers have been removed.</figcaption>
+            </figure>
+            <p>For the stable build, PlatformIO reported 129,832 bytes of static RAM (39.6%) and 4,596,934 bytes of flash usage (27.4% of the 16 MiB chip). The packaged application occupied 4,597,472 bytes, or 98.8% of its factory partition.</p>
+            <h2>Current work: USB host expansion (v0.9)</h2>
+            <p>The validated I²C configuration needs a separate power connection for the BW16. The next objective is a removable single-cable accessory using the T-Embed's USB-C port for data and possibly power.</p>
+            <figure>
+                <div class="circuit experimental">
+                    <div><strong>T-Embed</strong>Proposed USB host</div>
+                    <div class="bus">Experimental USB link</div>
+                    <div><strong>CH340 bridge</strong>USB to UART → BW16 radio</div>
+                </div>
+                <figcaption>Experimental v0.9 only. Physical enumeration and power delivery remain unverified. USB-C roles, VBUS routing and backfeed protection are under investigation.</figcaption>
+            </figure>
+            <h3 id="partition">Why a successful v0.9.2 build exceeded the application partition</h3>
+            <div class="status">
+                <p>PlatformIO reported success when I linked the physical USB driver entry points. Its size check used the full 16,777,216-byte flash chip. I compared the application binary with the partition table and found that the factory slot allowed only <strong>4,653,056 bytes</strong> (0x470000).</p>
+                <table>
+                    <thead><tr><th scope="col">Application image</th><th scope="col">Bytes</th><th scope="col">Factory slot</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Physical drivers linked</th><td>4,660,400</td><td>100.16% · 7,344 over</td></tr>
+                        <tr><th scope="row">Simulation only</th><td>4,639,616</td><td>99.71% · 13,440 free</td></tr>
+                    </tbody>
+                </table>
+                <p>The partition-aware image check rejected the oversized binary. I set the experimental build limit to the factory allocation and kept the physical entry points out of the simulation image. That saved 20,784 bytes. I’m investigating flash optimization and a larger application partition.</p>
+            </div>
+            <p>Host tests covered 50 simulated sessions and 150 fragmented scans. Physical USB remains hardware-locked and unverified. I haven’t flashed this build. The scanner still uses native Wi-Fi and I²C.</p>
+            <p>The BW16 kit presents a CH340 USB-to-UART interface (VID:PID 1A86:7523), requiring an appropriate vendor-specific USB serial driver rather than assuming generic CDC-ACM compatibility.</p>
+            <p>A separate ESP-IDF 5.5.1 proof of concept compiled with Espressif USB Host, CDC-ACM 2.5.0 and CH34x VCP 2.2.1 driver components. The reported standalone binary was 259,072 bytes and the relevant driver symbols were verified in the ELF. Production parser tests and simulated connection/session work are software-side milestones; they do not establish physical USB enumeration or power delivery.</p>
+            <p>The board uses the BQ25896 power controller, and manufacturer software exposes an OTG control, but the exact USB-C role, VBUS routing, power switching and backfeed protection on the physical board are not yet confirmed. A passive meter remained blank in the existing configuration. A separate slow-meter observation of approximately 0.06 A while using the BW16 is not a measurement of startup or worst-case peak current.</p>
+            <p>No experimental OTG activation, PMIC writes, v0.9 hardware flashing or successful physical USB enumeration are claimed here. The stable I²C solution is preserved while USB development remains isolated on feature/bw16-usb-otg.</p>
+            <h3>Next steps</h3>
+            <ul>
+                <li>Verify the exact hardware revision, USB-C roles and power path with manufacturer documentation.</li>
+                <li>Confirm the board and accessory supply requirements before attempting powered USB-host testing.</li>
+                <li>Validate CH340 enumeration, serial communication, disconnect and recovery on hardware.</li>
+                <li>Integrate USB transport into Bruce without regressing the I²C path or existing USB debugging and device features.</li>
+                <li>Expand automated protocol tests and field validation.</li>
+            </ul>
+            <h2>Tools and skills demonstrated</h2>
+            <p>C/C++, Arduino, ESP-IDF, FreeRTOS, PlatformIO, Python, Git/GitHub, USB host and serial protocols, I²C, wireless networking, embedded electrical troubleshooting, protocol design, binary serialization, GUI state management, firmware regression testing and technical documentation.</p>
+            <p>My role was defining the problem, choosing hardware, making architecture decisions, assembling and flashing the hardware, running tests, investigating symptoms and directing iterative development. I used AI-assisted coding tools to implement and review changes; the physical validation and decisions were my responsibility. This is an extension of Bruce, not a firmware platform built from scratch.</p>
+            <h2>Source and attribution</h2>
+            <ul>
+                <li><a href="https://github.com/hackn3y/bruce-bw16">Project repository</a></li>
+                <li><a href="https://github.com/BruceDevices/firmware">Upstream Bruce firmware</a></li>
+                <li><a href="https://github.com/BruceDevices/firmware/issues/2005">Bruce's BW16 feature discussion</a></li>
+                <li><a href="https://github.com/Xinyuan-LilyGO/T-Embed-CC1101">LILYGO T-Embed CC1101</a></li>
+                <li><a href="https://docs.ai-thinker.com/bw16">Ai-Thinker BW16 documentation</a></li>
+                <li><a href="https://github.com/Ameba-AIoT/ameba-arduino-d">Realtek AmebaD Arduino SDK</a></li>
+                <li><a href="https://github.com/espressif/esp-usb">Espressif USB components</a></li>
+            </ul>
+            <p>Upstream Bruce 1.17 was the original baseline (commit 2b6ba4d4), distributed by BruceDevices under the GNU AGPL v3. This integration is an independent fork.</p>
+        </div>
+    </article>
+
+    <footer>
+        <p>&copy; 2026 Ryan Hackney. All rights reserved.</p>
+        <div class="social-links">
+            <a href="https://www.instagram.com/rhackn3y/">Instagram</a>
+            <a href="https://x.com/Hackn3y">Twitter</a>
+            <a href="https://www.linkedin.com/in/ryan-hackney-0b9230132/">LinkedIn</a>
+        </div>
+    </footer>
+    <script src="js/header.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/bruce-photos.js"></script>
+</body>
+</html>

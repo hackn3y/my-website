@@ -650,6 +650,20 @@
             box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
         }
 
+        .bw16-card .featured-badge {
+            position: static;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .project-card.bw16-card h3, .bw16-card .project-link, .bw16-card .read-more {
+            color: color-mix(in srgb, var(--accent-primary) 55%, var(--text-primary));
+        }
+
+        .bw16-card .tag, .bw16-card .featured-badge {
+            background: color-mix(in srgb, var(--accent-primary) 65%, black);
+        }
+
         .project-card:hover {
             transform: translateY(-5px);
             border-color: var(--accent-primary);
@@ -1575,6 +1589,14 @@
 
             <div class="projects-grid">
                 <!-- Featured & ML Projects -->
+                <a href="project-bruce-bw16.html" class="project-card bw16-card" data-category="featured embedded">
+                    <span class="featured-badge">Featured</span>
+                    <h3>Bruce-BW16 — Dual-Band Wi-Fi Scanner</h3>
+                    <p>I added 5 GHz Wi-Fi discovery to Bruce on the LILYGO T-Embed CC1101 Plus. All five scanner modes passed hardware tests with the BW16 over I²C. USB host support remains experimental.</p>
+                    <div class="project-tags"><span class="tag">C/C++</span> <span class="tag">ESP32-S3</span> <span class="tag">FreeRTOS</span> <span class="tag">I²C</span> <span class="tag">Wi-Fi</span></div>
+                    <span class="project-link">View Details →</span>
+                </a>
+
                 <a href="project-homelab.html" class="project-card" data-category="featured software">
                     <span class="featured-badge">Featured</span>
                     <h3>Virtualized Homelab & Local AI Infrastructure</h3>
@@ -1787,6 +1809,17 @@
         <div class="container">
             <h2 class="section-title">Latest Posts</h2>
             <div class="blog-grid">
+                <article class="blog-card">
+                    <a href="blog-post-bruce-bw16.html" class="card-link bw16-card">
+                        <img src="bruce-bw16.png" alt="T-Embed connected by I²C to a separately powered BW16 radio" loading="lazy" style="object-fit: contain; background: #101010">
+                        <div class="blog-card-content">
+                            <h3>Adding 5 GHz Wi-Fi to a Handheld Cybersecurity Tool</h3>
+                            <p class="date">December 25, 2026</p>
+                            <p>How I worked around a GPIO conflict, debugged a shared I²C bus and kept a handheld scanner responsive during dual-band scans.</p>
+                            <span class="read-more">Read More →</span>
+                        </div>
+                    </a>
+                </article>
                 <article class="blog-card">
                     <a href="blog-post-ad-telemetry-lab.html" class="card-link">
                         <img src="ad-telemetry-lab.svg" alt="OPNsense connecting a Windows Server domain controller and Windows 11 client on separate VLANs" loading="lazy">
