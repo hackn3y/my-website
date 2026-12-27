@@ -207,12 +207,13 @@
         <a href="index.html#projects" class="back-link">← Back to Projects</a>
         <h1>Bruce-BW16 — Dual-Band Wi-Fi Scanner</h1>
         <div class="project-meta">
-            Ryan Hackney · December 25, 2026 · Embedded systems &amp; wireless diagnostics
+            Ryan Hackney · December 25, 2026 · Updated December 27, 2026 · Embedded systems &amp; wireless diagnostics
             <div class="project-tags"><span class="tag">C/C++</span> <span class="tag">ESP32-S3</span> <span class="tag">FreeRTOS</span> <span class="tag">I²C</span> <span class="tag">Wi-Fi</span></div>
         </div>
         <div class="project-content">
-            <div class="status"><strong>Hardware validated</strong> · I²C with Bruce-BW16 v0.8.4 and BW16 v0.8.1<br>
-                <strong>Experimental</strong> · v0.9 USB host compiled and simulated only<br>
+            <div class="status"><strong>Stable · Hardware validated</strong> · I²C with Bruce-BW16 v0.8.4 and BW16 v0.8.1<br>
+                <strong>Published checkpoint</strong> · v0.9.4a USB simulation and gauge recovery tested on the T-Embed<br>
+                <strong>Development</strong> · v0.9.5 USB serial verified on Windows. ESP32-S3 diagnostic compiled. T-Embed host and power delivery unverified.<br>
                 <a href="https://github.com/hackn3y/bruce-bw16">View fork on GitHub</a> · <a href="blog-post-bruce-bw16.html">Read the build story</a>
             </div>
             <div class="hardware-lead">
@@ -361,7 +362,12 @@
                     <tr><th scope="row">v0.8 / v0.8.1</th><td>Binary records, full-width security values, raw diagnostics, corrected chunk limits and GUI improvements.</td></tr>
                     <tr><th scope="row">v0.8.2</th><td>Corrected Base64 padding, normalized authentication labels, added asynchronous native scanning.</td></tr>
                     <tr><th scope="row">v0.8.3 / v0.8.4</th><td>Explicit GUI state transitions, cached result navigation, compact details layout, stable release preparation.</td></tr>
-                    <tr><th scope="row">v0.9</th><td>Experimental USB-host compile POC and parser/session work; physical USB operation remains unverified.</td></tr>
+                    <tr><th scope="row">v0.9</th><td>Experimental USB-host compile POC and parser/session work; initial software tests only.</td></tr>
+                    <tr><th scope="row">v0.9.2</th><td>Integrated USB drivers into Bruce and found a 7,344-byte application overrun.</td></tr>
+                    <tr><th scope="row">v0.9.3</th><td>Reduced image size and automated partition checks.</td></tr>
+                    <tr><th scope="row">v0.9.4</th><td>Passed 16 of 17 device tests using simulated USB. Battery readings failed intermittently.</td></tr>
+                    <tr><th scope="row">v0.9.4a</th><td>Passed all eight follow-up tests after adding gauge recovery. Published the annotated tag and verified it remotely.</td></tr>
+                    <tr><th scope="row">v0.9.5</th><td>Validated the physical CH340 link on Windows and compiled an ESP32-S3 diagnostic.</td></tr>
                 </tbody>
             </table>
             <h2>Verification and outcomes</h2>
@@ -424,7 +430,7 @@ I2C_SCAN_STATUS state=0 count=2 generation=19
                 <figcaption>Sanitized transcription of a hardware test on channels 6 and 161. Network identifiers have been removed.</figcaption>
             </figure>
             <p>For the stable build, PlatformIO reported 129,832 bytes of static RAM (39.6%) and 4,596,934 bytes of flash usage (27.4% of the 16 MiB chip). The packaged application occupied 4,597,472 bytes, or 98.8% of its factory partition.</p>
-            <h2>Current work: USB host expansion (v0.9)</h2>
+            <h2>USB host development through v0.9.5</h2>
             <p>The validated I²C configuration needs a separate power connection for the BW16. The next objective is a removable single-cable accessory using the T-Embed's USB-C port for data and possibly power.</p>
             <figure>
                 <div class="circuit experimental">
@@ -432,7 +438,7 @@ I2C_SCAN_STATUS state=0 count=2 generation=19
                     <div class="bus">Experimental USB link</div>
                     <div><strong>CH340 bridge</strong>USB to UART → BW16 radio</div>
                 </div>
-                <figcaption>Experimental v0.9 only. Physical enumeration and power delivery remain unverified. USB-C roles, VBUS routing and backfeed protection are under investigation.</figcaption>
+                <figcaption>Proposed single-cable connection. T-Embed enumeration and power delivery remain unverified. USB-C roles, VBUS routing and backfeed protection are under investigation.</figcaption>
             </figure>
             <h3 id="partition">Why a successful v0.9.2 build exceeded the application partition</h3>
             <div class="status">
@@ -444,19 +450,30 @@ I2C_SCAN_STATUS state=0 count=2 generation=19
                         <tr><th scope="row">Simulation only</th><td>4,639,616</td><td>99.71% · 13,440 free</td></tr>
                     </tbody>
                 </table>
-                <p>The partition-aware image check rejected the oversized binary. I set the experimental build limit to the factory allocation and kept the physical entry points out of the simulation image. That saved 20,784 bytes. I’m investigating flash optimization and a larger application partition.</p>
+                <p>The partition-aware image check rejected the oversized binary. I set the experimental build limit to the factory allocation and kept the physical entry points out of the simulation image. That saved 20,784 bytes. These figures describe v0.9.2 before further optimization.</p>
             </div>
-            <p>Host tests covered 50 simulated sessions and 150 fragmented scans. Physical USB remains hardware-locked and unverified. I haven’t flashed this build. The scanner still uses native Wi-Fi and I²C.</p>
+            <h3>USB integration and partition safety</h3>
+            <p>In v0.9.2 I integrated Espressif USB Host, CDC-ACM and CH34x into experimental Bruce firmware. I added a production transport, parser and session layer, explicit ownership of USB resources and an isolated simulation menu. Automated tests passed 50 startup/shutdown cycles, 150 fragmented scans and 100 ownership and lifecycle cycles.</p>
+            <p>In v0.9.3 I analyzed the ELF and linker map and reduced the simulation image by 34,960 bytes. Automated checks enforce the application limit and detect corrupt or overlapping partitions. I also developed and tested a proposed policy for USB ownership at boot and recovery.</p>
+            <p><strong>Compile check only.</strong> An expanded application partition left 173.4 KiB free with physical drivers linked. Moving the boundary would relocate LittleFS and risk automatic formatting on a failed mount. I kept the original partition layout for every device test.</p>
+            <h3>Testing simulated USB on the T-Embed</h3>
+            <p>For v0.9.4 I confirmed the ESP32-S3, 16 MiB flash and 8 MiB PSRAM and matched the installed firmware and partition table to the stable release. I compared two independent 16 MiB backups byte for byte and checked them against device-computed digests. I disabled inherited PMIC initialization writes and automatic LittleFS formatting on mount failure, then flashed only the application. The filesystem and partition table stayed intact.</p>
+            <p>The simulation menu, scans, cancellation and disconnect/reconnect passed alongside I²C, NFC, nRF24 and CC1101. The intermittent battery gauge failure occurred with an unpowered BW16 attached to the shared I²C bus. The electrical cause remains unresolved.</p>
+            <p>In v0.9.4a the monitor handles failed reads and recovers automatically when communication resumes. All eight follow-up tests passed, including repeated scans, power-loss recovery, reboot and NFC regression tests.</p>
+            <h3>Physical USB serial with Windows as host</h3>
+            <p>In v0.9.5 I ran the production C++ parser and session layer against a real BW16 at 115200 baud over CH340. PING, INFO, 2.4 GHz, 5 GHz and dual-band scans, fragmented responses, cancellation, physical removal and reconnection all passed. On this setup I observed 4.31–4.36 seconds for 5 GHz scans and about 4.58 seconds for one dual-band scan. Timing can vary.</p>
+            <p>Host cancellation ended the request while the companion continued scanning. The session needs an extended recovery timeout to allow the radio to finish.</p>
+            <h3>What remains unverified on the ESP32-S3</h3>
             <p>The BW16 kit presents a CH340 USB-to-UART interface (VID:PID 1A86:7523), requiring an appropriate vendor-specific USB serial driver rather than assuming generic CDC-ACM compatibility.</p>
-            <p>A separate ESP-IDF 5.5.1 proof of concept compiled with Espressif USB Host, CDC-ACM 2.5.0 and CH34x VCP 2.2.1 driver components. The reported standalone binary was 259,072 bytes and the relevant driver symbols were verified in the ELF. Production parser tests and simulated connection/session work are software-side milestones; they do not establish physical USB enumeration or power delivery.</p>
+            <p>An earlier ESP-IDF 5.5.1 proof of concept compiled with Espressif USB Host, CDC-ACM 2.5.0 and CH34x VCP 2.2.1 driver components. The reported standalone binary was 259,072 bytes and the relevant driver symbols were verified in the ELF. For v0.9.5 I compiled a standalone ESP-IDF 5.5.1 USB diagnostic with on-screen status reporting. Its hardware authorization gate remains locked.</p>
             <p>The board uses the BQ25896 power controller, and manufacturer software exposes an OTG control, but the exact USB-C role, VBUS routing, power switching and backfeed protection on the physical board are not yet confirmed. A passive meter remained blank in the existing configuration. A separate slow-meter observation of approximately 0.06 A while using the BW16 is not a measurement of startup or worst-case peak current.</p>
-            <p>No experimental OTG activation, PMIC writes, v0.9 hardware flashing or successful physical USB enumeration are claimed here. The stable I²C solution is preserved while USB development remains isolated on feature/bw16-usb-otg.</p>
+            <p>The published T-Embed schematic shows separate 5.1 kΩ pull-downs on the USB-C configuration channels, suggesting a sink role. LILYGO documents USB output capability. I still need to confirm the exact Plus revision, role negotiation, VBUS routing and backfeed protection before enabling host operation. T-Embed enumeration, OTG power delivery and single-cable operation remain unverified.</p>
             <h3>Next steps</h3>
             <ul>
-                <li>Verify the exact hardware revision, USB-C roles and power path with manufacturer documentation.</li>
+                <li>Verify the exact hardware revision, USB-C roles and power path using the schematic, a USB-C breakout board, a multimeter and an oscilloscope where appropriate.</li>
                 <li>Confirm the board and accessory supply requirements before attempting powered USB-host testing.</li>
-                <li>Validate CH340 enumeration, serial communication, disconnect and recovery on hardware.</li>
-                <li>Integrate USB transport into Bruce without regressing the I²C path or existing USB debugging and device features.</li>
+                <li>Validate CH340 enumeration, serial communication, disconnect and recovery with the T-Embed as host.</li>
+                <li>Test the integrated Bruce transport on hardware without regressing the I²C path or existing USB debugging and device features.</li>
                 <li>Expand automated protocol tests and field validation.</li>
             </ul>
             <h2>Tools and skills demonstrated</h2>
@@ -465,6 +482,7 @@ I2C_SCAN_STATUS state=0 count=2 generation=19
             <h2>Source and attribution</h2>
             <ul>
                 <li><a href="https://github.com/hackn3y/bruce-bw16">Project repository</a></li>
+                <li><a href="https://github.com/hackn3y/bruce-bw16/tree/v0.8.4">Stable v0.8.4 source</a> · <a href="https://github.com/hackn3y/bruce-bw16/tree/feature/bw16-usb-otg">Experimental branch</a> · <a href="https://github.com/hackn3y/bruce-bw16/blob/v0.9.4a/tools/bw16/VALIDATION_094.md">v0.9.4a validation report</a> · <a href="https://github.com/hackn3y/bruce-bw16/tree/v0.9.5-preflight">v0.9.5-preflight tag</a></li>
                 <li><a href="https://github.com/BruceDevices/firmware">Upstream Bruce firmware</a></li>
                 <li><a href="https://github.com/BruceDevices/firmware/issues/2005">Bruce's BW16 feature discussion</a></li>
                 <li><a href="https://github.com/Xinyuan-LilyGO/T-Embed-CC1101">LILYGO T-Embed CC1101</a></li>
