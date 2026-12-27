@@ -11,8 +11,8 @@
   },
   "scripts": {
     "test:smoke": "npx playwright test tests/smoke.spec.js --browser=chromium",
-    "test:comprehensive": "npx playwright test tests/comprehensive-test.js --browser=chromium",
-    "test:fixed": "npx playwright test tests/fixed-comprehensive-test.spec.js --browser=chromium",
+    "test:comprehensive": "npx playwright test tests/comprehensive.spec.js --browser=chromium",
+    "test:fixed": "npm run test:all",
     "test:all": "npx playwright test --browser=chromium"
   }
 }

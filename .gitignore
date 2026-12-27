@@ -9,3 +9,4 @@ node_modules/
 
 # Optional: Uncomment if you don't want to commit resume
 # resume.pdf
+/playwright-results/
