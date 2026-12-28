@@ -10,6 +10,22 @@ test('Theme icon reflects the selected theme', async ({ page }) => {
   await expect(page.locator('#theme-toggle')).toHaveAttribute('aria-pressed', String(!light));
 });
 
+test('Seasonal colors follow light mode across pages and back to dark mode', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-07-15T12:00:00Z'));
+  await page.locator('#theme-toggle').click();
+  const summer = 'rgb(145, 86, 0)';
+  await expect(page.locator('.hero .btn').first()).toHaveCSS('background-color', summer);
+  await page.reload();
+  await expect(page.locator('.skill-card h3').first()).toHaveCSS('color', summer);
+  for (const file of ['project-security-monitoring', 'blog-post-unifi-network-migration']) {
+    await page.goto('/' + file + '.html', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('body')).toHaveClass(/light-mode/);
+    await expect(page.locator('.back-link')).toHaveCSS('color', summer);
+  }
+  await page.locator('#theme-toggle').click();
+  await expect(page.locator('.back-link')).toHaveCSS('color', 'rgb(255, 165, 0)');
+});
+
 test('Mobile navigation closes after following a link', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.locator('#hamburger-menu').click();

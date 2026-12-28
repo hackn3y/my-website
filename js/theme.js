@@ -102,13 +102,28 @@
       };
     }
 
-    function applySeasonalColors() {
+    // Darker seasonal shades for text on light surfaces and white button labels.
+    const lightAccents = {
+      halloween: ['#b64600', '#c24f00', '#873500'],
+      thanksgiving: ['#984b16', '#ad5419', '#71370f'],
+      christmas: ['#c41e3a', '#ad243f', '#9a182e'],
+      valentines: ['#b60b62', '#c12069', '#850b49'],
+      stpatricks: ['#176b27', '#237937', '#10501c'],
+      spring: ['#a92568', '#ba326f', '#80164a'],
+      summer: ['#915600', '#a25c00', '#704000'],
+      fall: ['#984b16', '#ad5419', '#71370f'],
+      default: ['#b83b0c', '#be4818', '#922d0b']
+    };
+
+    function applySeasonalColors(isLight) {
       const theme = getSeasonalTheme();
       const root = document.documentElement;
-
-      root.style.setProperty('--accent-primary', theme.primary);
-      root.style.setProperty('--accent-secondary', theme.secondary);
-      root.style.setProperty('--accent-hover', theme.hover);
+      const colors = isLight ? lightAccents[theme.name] : [theme.primary, theme.secondary, theme.hover];
+      ['--accent-primary', '--accent-secondary', '--accent-hover'].forEach((property, i) => {
+        root.style.setProperty(property, colors[i]);
+        // Older pages declare their own orange accents on body.light-mode.
+        document.body.style.setProperty(property, 'inherit');
+      });
 
       // Store theme name for potential future use
       try {
@@ -137,7 +152,7 @@
       }
 
       // Apply seasonal colors
-      applySeasonalColors();
+      applySeasonalColors(isLight);
     }
 
     window.toggleTheme = function () {

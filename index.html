@@ -77,11 +77,6 @@
             --bg-tertiary: #e9ecef;
             --text-primary: #1a1a1a;
             --text-secondary: #555555;
-            --accent-primary: #ff6b35;
-            --accent-secondary: #ff8c42;
-            --accent-hover: #ff4500;
-            --button-accent: #c2410c;
-            --button-accent-hover: #9a3412;
             --border-color: #dee2e6;
             --shadow: rgba(0, 0, 0, 0.1);
         }
@@ -568,11 +563,11 @@
         }
 
         .skill-card h3 {
-            color: #ff6672;
+            color: color-mix(in srgb, var(--accent-primary) 65%, white);
             margin-bottom: 1rem;
         }
 
-        body.light-mode .skill-card h3 { color: #ab1f31; }
+        body.light-mode .skill-card h3 { color: var(--accent-primary); }
 
         .skill-card ul {
             list-style: none;
