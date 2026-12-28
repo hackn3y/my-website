@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Technical overview of a Proxmox homelab with OPNsense, five VLANs, Docker services, GPU-accelerated local AI, media streaming, and isolated security testing.">
+    <meta name="description" content="UniFi household routing, Aruba PoE+ switching and five OPNsense lab VLANs on Proxmox VE, with Active Directory, Docker and GPU-accelerated local AI.">
     <meta name="author" content="Ryan Hackney">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://ryanhackney.com/project-homelab.html">
     <meta property="og:title" content="Virtualized Homelab & Local AI Infrastructure - Ryan Hackney">
-    <meta property="og:description" content="A segmented Proxmox environment built on a Dell Precision 7810, with OPNsense, Aruba switching, Docker services, GPU passthrough, and security lab VMs.">
+    <meta property="og:description" content="UniFi household routing, Aruba PoE+ switching and five OPNsense lab VLANs on Proxmox VE, with Active Directory, Docker and GPU-accelerated local AI.">
     <meta property="og:image" content="https://ryanhackney.com/homelab-infrastructure.svg">
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://ryanhackney.com/project-homelab.html">
     <meta property="twitter:title" content="Virtualized Homelab & Local AI Infrastructure - Ryan Hackney">
-    <meta property="twitter:description" content="A segmented Proxmox environment built on a Dell Precision 7810, with OPNsense, Aruba switching, Docker services, GPU passthrough, and security lab VMs.">
+    <meta property="twitter:description" content="UniFi household routing, Aruba PoE+ switching and five OPNsense lab VLANs on Proxmox VE, with Active Directory, Docker and GPU-accelerated local AI.">
     <meta property="twitter:image" content="https://ryanhackney.com/homelab-infrastructure.svg">
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
     <link rel="shortcut icon" href="/favicon.ico">
@@ -205,7 +205,10 @@
             <div class="project-tags">
                 <span class="tag">Proxmox VE</span>
                 <span class="tag">OPNsense</span>
-                <span class="tag">Aruba 2930</span>
+                <span class="tag">Aruba 2930F</span>
+                <span class="tag">UniFi</span>
+                <span class="tag">LACP</span>
+                <span class="tag">IDS/IPS</span>
                 <span class="tag">VLANs</span>
                 <span class="tag">Docker</span>
                 <span class="tag">Ollama</span>
@@ -215,12 +218,14 @@
 
         <div class="project-content">
             <h2>Overview</h2>
-            <p>This homelab uses a Dell Precision 7810 workstation as a Proxmox VE host for networked services, security practice, and local AI. OPNsense and an Aruba 2930-series managed switch enforce five VLANs, while a quad-port NIC provides dedicated network interfaces.</p>
+            <p>This homelab uses a Dell Precision 7810 workstation as a Proxmox VE host for networked services, security practice, and local AI. A physical UniFi gateway keeps household internet independent of my Proxmox experiments. The virtual OPNsense firewall handles the lab.</p>
             <p>The environment combines an Ubuntu Server VM for Docker workloads with separate virtual machines for security and directory-services practice. Hardware and network recovery—including a failing SSD and VLAN-tag issues—became part of the project’s systems-administration work.</p>
 
-            <figure>
-                <img src="homelab-infrastructure.svg" alt="Architecture diagram of the Proxmox host, OPNsense firewall, Aruba switch, virtual services, and five network VLANs">
-                <figcaption>High-level homelab architecture; VLAN access is governed by OPNsense policies and switch/host tagging.</figcaption>
+            <h2>Multi-vendor network architecture</h2>
+            <p>The Spectrum modem feeds the UniFi Cloud Gateway Ultra. Household wired devices and the U7 Lite connect through the Aruba 2930F. A powerline Ethernet adapter can also use a gateway LAN port directly. Household internet traffic bypasses OPNsense.</p>
+            <figure style="margin: 2rem 0; text-align: center">
+                <a href="homelab-infrastructure.svg"><img style="max-width: 520px; margin: auto" src="homelab-infrastructure.svg" alt="Open full topology. Aruba connects to Proxmox through separate management and four-member data links. OPNsense routes five lab VLANs."></a>
+                <figcaption>Orange lines show physical links. Dashed lines show wireless and logical paths. The two bridges have separate physical connections.</figcaption>
             </figure>
 
             <div class="highlight-box">
@@ -228,48 +233,60 @@
                 <ul>
                     <li>Dell Precision 7810 workstation with 72 logical CPU cores</li>
                     <li>NVIDIA GeForce RTX 3060 with 12 GB VRAM for local AI workloads</li>
-                    <li>Aruba 2930-series managed switch and quad-port NIC</li>
+                    <li>Aruba 2930F (JL262A) 48-port PoE+ switch and quad-port gigabit NIC</li>
                     <li>Proxmox VE hypervisor for VM hosting and resource allocation</li>
                 </ul>
             </div>
 
-            <h2>Network segmentation</h2>
+            <h3>UniFi gateway and wireless deployment</h3>
+            <p>The gateway handles household DHCP, DNS forwarding and stateful filtering. The Aruba supplies 802.3at PoE+ to the Wi-Fi 7 AP. Its gigabit port limits the U7 Lite’s 2.5 GbE uplink but accommodates my 500 Mbps internet plan.</p>
+            <h3>LACP and VLAN-aware virtualization</h3>
+            <p>Four gigabit interfaces form an IEEE 802.3ad LACP bond backing the VLAN-aware Linux bridge. Multiple flows can use different members. A single flow remains limited to one member’s speed. A separate physical interface and dedicated bridge provide Proxmox management access on the management VLAN.</p>
+            <h2>Five VLANs routed by OPNsense</h2>
             <ul>
-                <li><strong>VLAN 10 — Management:</strong> Proxmox and network infrastructure management interfaces.</li>
-                <li><strong>VLAN 20 — Servers:</strong> Windows Server and Docker-hosting environments.</li>
-                <li><strong>VLAN 30 — Clients:</strong> Workstations and administrative laptops.</li>
-                <li><strong>VLAN 40 — Attack Lab:</strong> Isolated Kali Linux environment for authorized security exercises.</li>
-                <li><strong>VLAN 50 — DMZ:</strong> Separate segment intended for public-facing or externalized services.</li>
+                <li><strong>Management:</strong> Proxmox and network infrastructure management interfaces.</li>
+                <li><strong>Servers:</strong> Windows Server and Docker-hosting environments.</li>
+                <li><strong>Clients:</strong> Workstations and administrative laptops.</li>
+                <li><strong>Attack Lab:</strong> Dedicated Kali Linux environment for authorized security exercises.</li>
+                <li><strong>DMZ:</strong> Separate segment intended for public-facing or externalized services.</li>
             </ul>
             <p>OPNsense provides the firewalling and routing between segments. The Aruba switch carries the configured VLANs, and Proxmox virtual interfaces use tags to attach VMs to their intended networks. Inter-VLAN access is controlled rather than treated as a flat trusted LAN.</p>
 
+            <h2>Network migration and change management</h2>
+            <p>I backed up the ASUS, Aruba and OPNsense configurations and staged UniFi behind the ASUS on two isolated switch ports. A wired laptop kept management access available. I moved the modem, restored the household addressing and reserved the OPNsense WAN address for the management and server routes. I disconnected the ASUS before merging the LANs and removed the temporary VLAN. The existing lab bridges, bond, interfaces and VMs stayed in place.</p>
+            <h3>Security monitoring and hardening</h3>
+            <p>I enabled UniFi intrusion prevention, tested the internal honeypot alarm and confirmed a DNS query reached filtered Quad9 over HTTPS. I verified HTTPS management on the Aruba before disabling HTTP, retained SSH and removed the default SNMP community.</p>
+            <h3>Performance verification</h3>
+            <p>After widening the 5 GHz channel from 40 to 80 MHz, I measured about 500 Mbps in a wireless test with IPS enabled. All four LACP links were active. Six destinations returned 24 ICMP replies without loss during the check. DNS and existing lab services worked.</p>
+            <p><a href="blog-post-unifi-network-migration.html">Read the migration walkthrough, wireless measurements and security checks →</a></p>
             <h2>Virtual machines and services</h2>
             <h3>Ubuntu Server: media and local AI</h3>
             <ul>
                 <li><strong>Jellyfin:</strong> Docker-managed media service using an NFS share mounted at <code>/mnt/proxmox-media</code> and persistent application volumes.</li>
-                <li><strong>Ollama:</strong> Local model runtime using RTX 3060 GPU passthrough for Qwen 2.5 7B and 7B-Coder models.</li>
+                <li><strong>Current services</strong> include llama.cpp for inference and Actual Budget for budgeting.</li>
+                <li><strong>Original Ollama setup:</strong> Local model runtime using RTX 3060 GPU passthrough for Qwen 2.5 7B and 7B-Coder models.</li>
                 <li><strong>Open WebUI:</strong> Browser-based interface for interacting with the local model service.</li>
                 <li><strong>Tailscale:</strong> Encrypted remote connectivity without exposing the homelab’s service ports directly to the public internet.</li>
             </ul>
 
             <h3>Security and directory-services lab</h3>
             <ul>
-                <li><strong>Kali Linux VM:</strong> Located in the isolated attack-lab segment for controlled penetration testing and network-auditing exercises.</li>
-                <li><strong>Windows Server VM:</strong> Provisioned as the foundation for an Active Directory lab. Domain-controller promotion, DNS/DHCP configuration, and Group Policy remain planned setup work.</li>
+                <li><strong>Kali Linux VM:</strong> Located in the dedicated attack-lab segment for controlled penetration testing and network-auditing exercises.</li>
+                <li><strong>Windows Server VM:</strong> Active Directory domain controller with integrated DNS. I joined a Windows 11 Enterprise client and configured Group Policy and Sysmon. See the <a href="blog-post-ad-telemetry-lab.html">directory and telemetry lab</a>.</li>
             </ul>
 
             <h2>Recovery and troubleshooting</h2>
             <h3>Restoring management access after VLAN changes</h3>
-            <p>During VLAN setup, the host became unreachable from Wi-Fi clients on a 192.x.50.x subnet while Proxmox management was on the 192.x.10.x subnet. A laptop connected over Ethernet with a temporary static address on the management network provided an alternate access path to correct the configuration.</p>
+            <p>During VLAN setup, the host became unreachable from Wi-Fi clients on the household subnet while Proxmox management was on a separate subnet. A laptop connected over Ethernet with a temporary static address on the management network provided an alternate access path to correct the configuration.</p>
             <p>The display also required a hardware workaround: the RTX 3060 did not provide usable local monitor output during the incident, so a Quadro K4200 was installed temporarily to regain console video.</p>
 
             <h3>Replacing a failing SSD and rebuilding the host</h3>
             <p>Intermittent crashes on the locally purchased workstation led to SSD testing, which confirmed a failing drive. After replacing the SSD, Proxmox was reflashed and the saved VM backups were restored.</p>
             <p>VM restore did not resolve every network issue. Some VLAN tag settings in the Proxmox configuration needed to be updated separately before VM networking worked as expected. This highlighted the difference between recovering guest workloads and restoring the host’s virtual networking configuration.</p>
 
-            <h2>Current scope and next steps</h2>
-            <p>The core platform includes the Proxmox host, firewall and switching, VLAN segments, media and local AI services, and virtual machines for lab use. The Windows Server environment is provisioned but still needs its planned Active Directory, DNS/DHCP, and Group Policy configuration.</p>
-            <p>Ongoing work includes verifying the segmentation boundaries, refining access policies, and continuing the Windows Server lab. The build is a practical environment for developing skills in virtualization, networking, Linux and Windows administration, storage recovery, and GPU-backed AI.</p>
+            <h2>Planned monitoring and security improvements</h2>
+            <p>I plan to audit OPNsense rules, verify Attack Lab isolation, evaluate a transit VLAN and separate IoT and guest devices. Switch work includes restricting management access, retiring legacy SSH algorithms and adopting SNMPv3. An internal certificate authority and local DNS names are also planned.</p>
+            <p>I plan to deploy Zabbix and Wazuh, forward UniFi, Aruba and OPNsense events and build centralized dashboards and alerts.</p>
 
             <h2>Related write-up</h2>
             <p>For the build story and troubleshooting details, read <a href="blog-post-homelab.html">Building a Segmented Homelab for Virtualization and Local AI</a>.</p>

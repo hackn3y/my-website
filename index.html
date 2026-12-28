@@ -4,22 +4,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Ryan Hackney is an Ohio State Electrical and Computer Engineering graduate pursuing IT support and help desk roles, with a long-term interest in cybersecurity and SOC analysis.">
-    <meta name="keywords" content="Ryan Hackney, IT support, help desk, cybersecurity, SOC analyst, electrical engineering, computer engineering, Ohio State">
+    <meta name="description" content="Ohio State Electrical and Computer Engineering graduate and MSP IT support professional with hands-on experience in networking, cybersecurity, virtualization and embedded systems.">
+    <meta name="keywords" content="Ryan Hackney, MSP IT support, network infrastructure, systems administration, cybersecurity, virtualization, embedded systems, electrical engineering, computer engineering, Ohio State">
     <meta name="author" content="Ryan Hackney">
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ryanhackney.com/">
-    <meta property="og:title" content="Ryan Hackney - IT Support & Engineering Portfolio">
-    <meta property="og:description" content="Ohio State ECE graduate pursuing IT support, with a long-term interest in cybersecurity and SOC analysis.">
+    <meta property="og:title" content="Ryan Hackney | IT Support, Network Infrastructure &amp; Engineering">
+    <meta property="og:description" content="Ohio State Electrical and Computer Engineering graduate and MSP IT support professional with hands-on experience in networking, cybersecurity, virtualization and embedded systems.">
     <meta property="og:image" content="https://ryanhackney.com/profile.jpg">
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://ryanhackney.com/">
-    <meta property="twitter:title" content="Ryan Hackney - IT Support & Engineering Portfolio">
-    <meta property="twitter:description" content="Ohio State ECE graduate pursuing IT support, with a long-term interest in cybersecurity and SOC analysis.">
+    <meta property="twitter:title" content="Ryan Hackney | IT Support, Network Infrastructure &amp; Engineering">
+    <meta property="twitter:description" content="Ohio State Electrical and Computer Engineering graduate and MSP IT support professional with hands-on experience in networking, cybersecurity, virtualization and embedded systems.">
     <meta property="twitter:image" content="https://ryanhackney.com/profile.jpg">
     
     <!-- Favicon -->
@@ -42,7 +42,7 @@
     <!-- Preload critical above-the-fold image -->
     <link rel="preload" as="image" href="profile.webp" type="image/webp" fetchpriority="high">
 
-    <title>Ryan Hackney - IT Support, Cybersecurity & Engineering</title>
+    <title>Ryan Hackney | IT Support, Network Infrastructure &amp; Engineering</title>
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-K468SLPJ33"></script>
@@ -426,6 +426,14 @@
             margin-bottom: 2rem;
         }
 
+        .hero p { text-wrap: balance; }
+        .hero p:first-of-type { margin-bottom: 0.75rem; font-size: clamp(1rem, 2vw, 1.13rem); }
+        .hero .hero-tagline { font-size: 1.05rem; }
+        @media (max-width: 760px) {
+            .hero-divider { display: none; }
+            .hero-degree { display: block; }
+        }
+
         .hero-social-links {
             display: flex;
             justify-content: center;
@@ -532,13 +540,18 @@
         }
 
         .skills-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
             gap: 2rem;
             margin-top: 2rem;
         }
 
         .skill-card {
+            flex: 1 1 19rem;
+            max-width: 25rem;
+            min-width: 0;
+            text-wrap: pretty;
             background: var(--bg-secondary);
             padding: 2rem;
             border-radius: 10px;
@@ -555,9 +568,11 @@
         }
 
         .skill-card h3 {
-            color: var(--accent-primary);
+            color: #ff6672;
             margin-bottom: 1rem;
         }
+
+        body.light-mode .skill-card h3 { color: #ab1f31; }
 
         .skill-card ul {
             list-style: none;
@@ -565,11 +580,14 @@
         }
 
         .skill-card li {
-            padding: 0.5rem 0;
+            padding: 0.5rem 0 0.5rem 1rem;
+            position: relative;
             color: var(--text-secondary);
         }
 
         .skill-card li:before {
+            position: absolute;
+            left: 0;
             content: "▹ ";
             color: var(--accent-primary);
             font-weight: bold;
@@ -1457,7 +1475,7 @@
 
                 <div class="floating-card floating-card-3">
                     <div class="card-icon">🤖</div>
-                    <div class="card-title">ECE Engineering</div>
+                    <div class="card-title">Embedded Systems</div>
                     <div class="card-text">Hardware, software & systems integration</div>
                 </div>
 
@@ -1470,7 +1488,8 @@
                 <!-- Main hero content -->
                 <section id="home" class="hero">
                     <h1>Hi, I'm Ryan Hackney</h1>
-                    <p>IT Support &amp; Help Desk • ECE Graduate<br>Long-term interest in cybersecurity</p>
+                    <p><strong>IT Support &amp; Network Infrastructure <span class="hero-divider">|</span> <span class="hero-degree">Electrical &amp; Computer Engineering</span></strong></p>
+                    <p class="hero-tagline">Building hands-on expertise in cybersecurity, systems administration and embedded systems.</p>
                     <div class="hero-actions">
                         <a href="#projects" class="btn">View My Projects</a>
                         <a href="resume.pdf" class="btn" style="background: #28a745; color: white;" download>Download Resume</a>
@@ -1503,17 +1522,22 @@
                     <source srcset="profile.webp" type="image/webp">
                     <img src="profile.jpg" alt="Ryan Hackney" width="400" height="400" fetchpriority="high" decoding="async">
                 </picture>
-                <p>I'm an Electrical and Computer Engineering graduate from The Ohio State University with a Google
-                    Cybersecurity Professional Certificate. I'm pursuing entry-level IT support and help desk roles,
-                    building on my engineering education and hands-on technical projects.</p>
+                <p>I'm an Electrical and Computer Engineering graduate of The Ohio State University, currently
+                    working in IT support at a managed service provider (MSP). I hold the Google Cybersecurity
+                    Professional Certificate and have a strong interest in network infrastructure, systems
+                    administration and cybersecurity.</p>
 
-                <p><strong>My immediate goal is to grow in IT support, with a longer-term interest in SOC analysis and
-                    cybersecurity. I'm also open to electrical and computer engineering opportunities.</strong></p>
+                <p>My engineering background shapes how I troubleshoot. When hardware and software interact,
+                    I like to follow the data from one component to the next, figure out where communication
+                    breaks down and find a practical fix.</p>
 
-                <p>My projects include a Windows desktop tool for detecting commercial breaks in live sports, a cloud
-                    security monitoring system, and embedded and hardware/software integration work. They reflect the
-                    kind of methodical troubleshooting I enjoy: understanding how systems behave, isolating problems,
-                    and refining a practical solution.</p>
+                <p>Outside of work, I maintain a virtualized homelab built around Proxmox VE, OPNsense,
+                    Ubiquiti UniFi and Aruba enterprise networking equipment. My personal projects include
+                    network segmentation, firewall administration, Active Directory, security monitoring,
+                    GPU-accelerated local AI and embedded systems development.</p>
+
+                <p>I keep learning through hands-on projects, especially in cybersecurity, network engineering,
+                    infrastructure and hardware/software integration.</p>
 
                 <p>Outside of technology, you'll find me working on my farm raising goats, chickens,
                     and bees (that's where the honey comes from!), building high-performance cars (full bolt-on BMW 335i
@@ -1535,39 +1559,48 @@
             <h2 class="section-title">Technical Skills</h2>
             <div class="skills-grid">
                 <div class="skill-card">
-                    <h3>🖥️ IT Support & Systems</h3>
+                    <h3><span aria-hidden="true">🖥️</span> IT Support &amp; Systems Administration</h3>
                     <ul>
-                        <li>Windows desktop systems</li>
-                        <li>Hardware/software troubleshooting</li>
-                        <li>Display and audio configuration</li>
-                        <li>Systems integration</li>
+                        <li>Windows desktop, hardware and software troubleshooting</li>
+                        <li>Windows Server, Active Directory and Group Policy</li>
+                        <li>Linux and Ubuntu Server</li>
+                        <li>Proxmox VE and Docker</li>
                     </ul>
                 </div>
                 <div class="skill-card">
-                    <h3>🔒 Cybersecurity</h3>
+                    <h3><span aria-hidden="true">🌐</span> Networking &amp; Infrastructure</h3>
                     <ul>
-                        <li>Network security</li>
-                        <li>Threat analysis</li>
-                        <li>Security monitoring</li>
-                        <li>Incident response fundamentals</li>
+                        <li>TCP/IP, DNS, DHCP and Wi-Fi troubleshooting</li>
+                        <li>VLAN segmentation, static routing and firewall policies</li>
+                        <li>Managed switching and LACP</li>
+                        <li>UniFi, ArubaOS-Switch and OPNsense</li>
                     </ul>
                 </div>
                 <div class="skill-card">
-                    <h3>⚡ Engineering</h3>
+                    <h3><span aria-hidden="true">🔒</span> Cybersecurity</h3>
                     <ul>
-                        <li>Circuit Design</li>
-                        <li>Embedded Systems</li>
-                        <li>Signal Processing</li>
-                        <li>Hardware/Software Integration</li>
+                        <li>Network security, IDS/IPS, MFA and access control</li>
+                        <li>Security monitoring, Sysmon and SIEM fundamentals</li>
+                        <li>Wireshark and tcpdump</li>
+                        <li>Vulnerability management and incident response fundamentals</li>
                     </ul>
                 </div>
                 <div class="skill-card">
-                    <h3>💻 Software & Automation</h3>
+                    <h3><span aria-hidden="true">⚡</span> Engineering &amp; Embedded Systems</h3>
                     <ul>
-                        <li>Python</li>
-                        <li>OpenCV and OCR</li>
-                        <li>Linux/Unix</li>
-                        <li>JavaScript</li>
+                        <li>Circuit design and signal processing</li>
+                        <li>Embedded C/C++ and ESP32 microcontrollers</li>
+                        <li>I²C, UART and SPI</li>
+                        <li>Firmware development, debugging and hardware/software integration</li>
+                    </ul>
+                </div>
+                <div class="skill-card">
+                    <h3><span aria-hidden="true">💻</span> Software &amp; Automation</h3>
+                    <ul>
+                        <li>Python, PowerShell and JavaScript</li>
+                        <li>Git, GitHub and Linux command-line tools</li>
+                        <li>REST APIs and desktop automation</li>
+                        <li>GPU-accelerated local AI infrastructure</li>
                     </ul>
                 </div>
             </div>
@@ -1589,6 +1622,22 @@
 
             <div class="projects-grid">
                 <!-- Featured & ML Projects -->
+                <a href="project-homelab.html" class="project-card" data-category="featured software">
+                    <span class="featured-badge">Featured</span>
+                    <h3>Virtualized Homelab & Local AI Infrastructure</h3>
+                    <p>I integrated UniFi, Aruba and Proxmox with five OPNsense lab VLANs, link aggregation, intrusion prevention, encrypted DNS, Docker services and GPU-accelerated local AI.</p>
+                    <div class="project-tags">
+                        <span class="tag">Proxmox VE</span>
+                        <span class="tag">UniFi</span>
+                        <span class="tag">Aruba</span>
+                        <span class="tag">OPNsense</span>
+                        <span class="tag">VLANs</span>
+                        <span class="tag">Docker</span>
+                        <span class="tag">Local AI</span>
+                    </div>
+                    <span class="project-link">View Details →</span>
+                </a>
+
                 <a href="project-bruce-bw16.html" class="project-card bw16-card" data-category="featured embedded">
                     <span class="featured-badge">Featured</span>
                     <h3>Bruce-BW16 — Dual-Band Wi-Fi Scanner</h3>
@@ -1597,16 +1646,16 @@
                     <span class="project-link">View Details →</span>
                 </a>
 
-                <a href="project-homelab.html" class="project-card" data-category="featured software">
+                <a href="project-security-monitoring.html" class="project-card" data-category="featured software">
                     <span class="featured-badge">Featured</span>
-                    <h3>Virtualized Homelab & Local AI Infrastructure</h3>
-                    <p>Proxmox homelab built around a Dell Precision 7810, with five VLANs, OPNsense, an Aruba managed switch, containerized services, and a GPU-accelerated local AI stack.</p>
+                    <h3>Serverless Security Monitoring Dashboard</h3>
+                    <p>Real-time security threat detection system built with AWS serverless architecture. Features 11 threat detection rules, DynamoDB Streams for event processing, Slack integration, and CloudWatch dashboards. Infrastructure as Code with AWS SAM. Cost-effective at $15-40/month.</p>
                     <div class="project-tags">
-                        <span class="tag">Proxmox</span>
-                        <span class="tag">OPNsense</span>
-                        <span class="tag">VLANs</span>
-                        <span class="tag">Docker</span>
-                        <span class="tag">Local AI</span>
+                        <span class="tag">AWS Lambda</span>
+                        <span class="tag">DynamoDB</span>
+                        <span class="tag">Python 3.13</span>
+                        <span class="tag">CloudWatch</span>
+                        <span class="tag">Serverless</span>
                     </div>
                     <span class="project-link">View Details →</span>
                 </a>
@@ -1621,20 +1670,6 @@
                         <span class="tag">OCR</span>
                         <span class="tag">Windows</span>
                         <span class="tag">PyQt6</span>
-                    </div>
-                    <span class="project-link">View Details →</span>
-                </a>
-
-                <a href="project-security-monitoring.html" class="project-card" data-category="featured software">
-                    <span class="featured-badge">Featured</span>
-                    <h3>Serverless Security Monitoring Dashboard</h3>
-                    <p>Real-time security threat detection system built with AWS serverless architecture. Features 11 threat detection rules, DynamoDB Streams for event processing, Slack integration, and CloudWatch dashboards. Infrastructure as Code with AWS SAM. Cost-effective at $15-40/month.</p>
-                    <div class="project-tags">
-                        <span class="tag">AWS Lambda</span>
-                        <span class="tag">DynamoDB</span>
-                        <span class="tag">Python 3.13</span>
-                        <span class="tag">CloudWatch</span>
-                        <span class="tag">Serverless</span>
                     </div>
                     <span class="project-link">View Details →</span>
                 </a>
@@ -1810,6 +1845,17 @@
             <h2 class="section-title">Latest Posts</h2>
             <div class="blog-grid">
                 <article class="blog-card">
+                    <a href="blog-post-unifi-network-migration.html" class="card-link">
+                        <img src="unifi-migration.svg" alt="Household gateway migration from ASUS to UniFi with OPNsense downstream" loading="lazy" style="object-fit: contain; background: #101216">
+                        <div class="blog-card-content">
+                            <h3>Building a Defense-in-Depth Home Network with UniFi, Aruba and OPNsense</h3>
+                            <p class="date">December 27, 2026</p>
+                            <p>How I migrated my home network to UniFi, preserved five OPNsense VLANs on Aruba switching and tested Wi-Fi, intrusion prevention, encrypted DNS and alerts.</p>
+                            <span class="read-more">Read More →</span>
+                        </div>
+                    </a>
+                </article>
+                <article class="blog-card">
                     <a href="blog-post-bruce-bw16.html" class="card-link bw16-card">
                         <img src="bruce-bw16.png" alt="T-Embed connected by I²C to a separately powered BW16 radio" loading="lazy" style="object-fit: contain; background: #101010">
                         <div class="blog-card-content">
@@ -1833,7 +1879,7 @@
                 </article>
                 <article class="blog-card">
                     <a href="blog-post-homelab.html" class="card-link">
-                        <img src="homelab-infrastructure.svg" alt="Diagram of a segmented virtualized homelab" loading="lazy">
+                        <img src="homelab-infrastructure.svg" alt="Diagram of a segmented virtualized homelab" style="object-fit: contain; background: #101216" loading="lazy">
                         <div class="blog-card-content">
                             <h3>Building a Segmented Homelab for Virtualization and Local AI</h3>
                             <p class="date">October 19, 2026</p>

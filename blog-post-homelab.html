@@ -145,8 +145,8 @@
             <p>The most useful lessons came from the parts that did not go smoothly. During VLAN changes, I lost access to the Proxmox host. I also had a display problem, then discovered a failing SSD that caused crashes. Recovering from those issues meant troubleshooting the physical hardware, network paths, host configuration, and backups—not just rebuilding virtual machines.</p>
 
             <figure>
-                <img src="homelab-infrastructure.svg" alt="Homelab architecture showing Proxmox, OPNsense, Aruba switching, virtual services, and five VLANs">
-                <figcaption>High-level view of the Proxmox host, network boundary, services, and VLAN segments.</figcaption>
+                <img style="max-width: 520px; margin: auto" src="homelab-infrastructure.svg" alt="Homelab architecture showing Proxmox, OPNsense, Aruba switching, virtual services, and five VLANs">
+                <figcaption>Updated December 27, 2026. The diagram includes the newer household edge. See <a href="blog-post-unifi-network-migration.html">my UniFi migration and security checks</a>.</figcaption>
             </figure>
 
             <div class="highlight-box">
@@ -161,8 +161,8 @@
             </div>
 
             <h2>Building the VLAN layout</h2>
-            <p>I organized the network into five segments: VLAN 10 for management, VLAN 20 for servers, VLAN 30 for clients, VLAN 40 for the isolated attack lab, and VLAN 50 for the DMZ. OPNsense provides firewalling and routing, while the Aruba switch carries the VLANs to the connected systems.</p>
-            <p>The first major challenge was getting the VLAN configuration right without losing the management path. My Wi-Fi clients were on a 192.x.50.x subnet and could not reach the host on the 192.x.10.x management subnet after the VLAN changes. The server was no longer reachable from my normal wireless connection, which made it clear that I needed a recovery route that did not depend on that path.</p>
+            <p>I organized the network into five segments: management, servers, clients, attack lab, and DMZ. OPNsense provides firewalling and routing, while the Aruba switch carries the VLANs to the connected systems.</p>
+            <p>The first major challenge was getting the VLAN configuration right without losing the management path. My Wi-Fi clients were on the household subnet and could not reach the host on the management subnet after the VLAN changes. The server was no longer reachable from my normal wireless connection, which made it clear that I needed a recovery route that did not depend on that path.</p>
             <p>I connected my laptop to the network over Ethernet, assigned it a static IP address on the management network, and used that wired path to reach the infrastructure and correct the configuration. It was a practical reminder to plan management access and verify the switch, firewall, and host VLAN settings as a complete path—not as separate checkbox items.</p>
 
             <h2>When the server had no useful display</h2>
@@ -178,7 +178,7 @@
             <p>For local AI, Ollama runs Qwen 2.5 7B and 7B-Coder models with GPU passthrough to the RTX 3060. Open WebUI provides a browser-based interface on the local network. Tailscale provides encrypted remote access without exposing the homelab services directly to the public internet.</p>
 
             <h2>Security lab and next steps</h2>
-            <p>The attack-lab VLAN hosts a Kali Linux VM for authorized security practice and network auditing exercises. I have also provisioned a Windows Server VM as the foundation for an Active Directory lab; domain controller promotion, DNS/DHCP, and Group Policy are still part of the build-out.</p>
+            <p>The attack-lab VLAN hosts a Kali Linux VM for authorized security practice and network auditing exercises. At this stage I had provisioned a Windows Server VM. I later documented <a href="blog-post-ad-telemetry-lab.html">domain controller promotion, DNS, Group Policy and endpoint telemetry</a>.</p>
             <p>Keeping that environment separated from client and management networks gives me a safer place to learn. The next step is to continue validating firewall policies and VLAN boundaries as I expand the lab.</p>
 
             <h2>What I learned</h2>

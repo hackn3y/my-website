@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-labelledby="title description">
   <title id="title">Active Directory and telemetry lab network</title>
-  <desc id="description">An OPNsense gateway routes between a Windows Server domain controller on VLAN 20 and a Windows 11 client on VLAN 30, hosted in a Proxmox VE lab.</desc>
+  <desc id="description">An OPNsense gateway routes between a Windows Server domain controller on the server VLAN and a Windows 11 client on the client VLAN, hosted in a Proxmox VE lab.</desc>
   <defs>
     <style>
       .canvas { fill: #101318; }
@@ -17,7 +17,7 @@
   </defs>
   <rect class="canvas" width="960" height="500" rx="22"/>
   <rect class="frame" x="30" y="28" width="900" height="444" rx="18"/>
-  <text class="title" x="58" y="68">Proxmox VE · 192.168.10.220/24</text>
+  <text class="title" x="58" y="68">Proxmox VE · Management network</text>
 
   <path class="line" d="M480 190v46M250 236h460M250 236v48M710 236v48"/>
   <circle cx="480" cy="236" r="6" fill="#ff8a50"/>
@@ -27,14 +27,14 @@
   <text class="detail" x="480" y="166" text-anchor="middle">Inter-VLAN routing and firewall</text>
 
   <rect class="server" x="75" y="284" width="350" height="145" rx="14"/>
-  <text class="accent" x="100" y="316">VLAN 20 · SERVERS</text>
+  <text class="accent" x="100" y="316">SERVERS</text>
   <text class="label" x="100" y="350">Windows Server · Domain Controller</text>
-  <text class="detail" x="100" y="379">10.0.20.102 · lab.local · DNS</text>
-  <text class="detail" x="100" y="405">Gateway 10.0.20.1 · DHCP .100–.200</text>
+  <text class="detail" x="100" y="379">Active Directory · DNS</text>
+  <text class="detail" x="100" y="405">Server gateway · DHCP scope</text>
 
   <rect class="client" x="535" y="284" width="350" height="145" rx="14"/>
-  <text class="accent" x="560" y="316">VLAN 30 · CLIENTS</text>
+  <text class="accent" x="560" y="316">CLIENTS</text>
   <text class="label" x="560" y="350">Windows 11 Enterprise</text>
-  <text class="detail" x="560" y="379">10.0.30.50 · Domain-joined</text>
-  <text class="detail" x="560" y="405">Gateway 10.0.30.1 · DNS 10.0.20.102</text>
+  <text class="detail" x="560" y="379">Domain-joined workstation</text>
+  <text class="detail" x="560" y="405">DNS via domain controller</text>
 </svg>

@@ -153,48 +153,43 @@
             <p>The project ties together the fundamentals: route isolated subnets, make clients find domain services through DNS, organize computers and users in Active Directory, apply workstation policy, and collect endpoint events with Microsoft Sysmon.</p>
 
             <figure>
-                <img src="ad-telemetry-lab.svg" alt="Proxmox lab topology showing an OPNsense gateway, a Windows Server domain controller on VLAN 20, and a Windows 11 client on VLAN 30">
+                <img src="ad-telemetry-lab.svg" alt="Proxmox lab topology showing an OPNsense gateway, a Windows Server domain controller on the server VLAN, and a Windows 11 client on the client VLAN">
                 <figcaption>The domain controller and workstation sit on separate OPNsense-managed VLANs.</figcaption>
             </figure>
 
             <div class="highlight-box">
                 <strong>Lab at a glance</strong>
                 <ul>
-                    <li>Proxmox VE host: <code>192.168.10.220/24</code></li>
-                    <li>VLAN 20 server network: <code>10.0.20.0/24</code>, gateway <code>10.0.20.1</code></li>
-                    <li>Windows Server domain controller: <code>10.0.20.102</code>, domain <code>lab.local</code></li>
-                    <li>VLAN 30 client network: <code>10.0.30.0/24</code>, gateway <code>10.0.30.1</code></li>
-                    <li>Windows 11 client: <code>10.0.30.50</code>, using the domain controller for DNS</li>
+                    <li>Proxmox VE on the management network</li>
+                    <li>Windows Server domain controller with DNS on the server VLAN</li>
+                    <li>Windows 11 workstation on the client VLAN using the domain controller for DNS</li>
                 </ul>
             </div>
 
             <h2>1. Segmenting the virtual network</h2>
-            <p>I used OPNsense as the virtual firewall and gateway for two separate networks. VLAN 20 is for servers, and VLAN 30 is for clients. Each network has its own gateway and DHCP scope, with dynamic addresses from <code>.100</code> through <code>.200</code>.</p>
-            <ul>
-                <li><strong>VLAN 20:</strong> <code>10.0.20.0/24</code>, gateway <code>10.0.20.1</code>, DHCP pool <code>10.0.20.100–10.0.20.200</code>.</li>
-                <li><strong>VLAN 30:</strong> <code>10.0.30.0/24</code>, gateway <code>10.0.30.1</code>, DHCP pool <code>10.0.30.100–10.0.30.200</code>.</li>
-            </ul>
-            <p>The domain controller uses a static address outside the server pool, and I assigned the Windows client <code>10.0.30.50</code>, outside the client pool. I added firewall rules for the traffic needed to test and use domain services across the VLAN boundary. In a segmented lab, it is better to allow only the required traffic than to treat inter-VLAN routing as unrestricted access.</p>
+            <p>I used OPNsense as the virtual firewall and gateway for two separate networks. I gave the server and client VLANs separate gateways and DHCP scopes. The domain controller and workstation used static addresses.</p>
+            <p>All addresses and domain names in the examples below are documentation placeholders.</p>
+            <p>I added firewall rules for the traffic needed to test and use domain services across the VLAN boundary. In a segmented lab, it is better to allow only the required traffic than to treat inter-VLAN routing as unrestricted access.</p>
 
             <h2>2. Installing Active Directory and getting DNS right</h2>
-            <p>I configured Windows Server with the static address <code>10.0.20.102/24</code>, then promoted it to a domain controller for <code>lab.local</code> with integrated DNS. On the domain controller, I verified the domain name with:</p>
+            <p>I configured Windows Server with the static address <code>192.0.2.10/24</code>, then promoted it to a domain controller for <code>ad.example</code> with integrated DNS. On the domain controller, I verified the domain name with:</p>
             <pre><code>(Get-ADDomain).DNSRoot</code></pre>
-            <p>The first cross-subnet lookup exposed a DNS registration issue: <code>nslookup lab.local</code> returned an address on another server interface, <code>192.168.50.10</code>, instead of the domain controller's server-network address. In DNS Manager, I corrected the zone's host (A) record to <code>10.0.20.102</code>, then cleared the DNS server cache and re-registered the DNS client:</p>
+            <p>The first cross-subnet lookup exposed a DNS registration issue: <code>nslookup ad.example</code> returned an address on another server interface, <code>203.0.113.10</code>, instead of the domain controller's server-network address. In DNS Manager, I corrected the zone's host (A) record to <code>192.0.2.10</code>, then cleared the DNS server cache and re-registered the DNS client:</p>
             <pre><code>Clear-DnsServerCache
 Register-DnsClient</code></pre>
             <p>This was a good reminder that a multihomed server can publish an address clients cannot use. I verified the record from the client network before moving on; when a server has multiple interfaces, its DNS registration settings and the records it publishes should also be reviewed.</p>
 
             <h2>3. Joining the Windows 11 client</h2>
-            <p>The workstation is on VLAN 30 with address <code>10.0.30.50/24</code>, gateway <code>10.0.30.1</code>, and preferred DNS server <code>10.0.20.102</code>. Pointing the client at the domain controller for DNS is essential: domain discovery depends on the AD DNS records, not just general internet name resolution.</p>
-            <p>After confirming reachability and that <code>lab.local</code> resolved to <code>10.0.20.102</code>, I joined the workstation to the domain from an elevated PowerShell session:</p>
-            <pre><code>Test-Connection 10.0.20.102
-Resolve-DnsName lab.local
-Add-Computer -DomainName "lab.local" -Credential (Get-Credential "lab\Administrator") -Restart</code></pre>
+            <p>The workstation is on the client VLAN with address <code>198.51.100.50/24</code>, gateway <code>198.51.100.1</code>, and preferred DNS server <code>192.0.2.10</code>. Pointing the client at the domain controller for DNS is essential: domain discovery depends on the AD DNS records, not just general internet name resolution.</p>
+            <p>After confirming reachability and that <code>ad.example</code> resolved to <code>192.0.2.10</code>, I joined the workstation to the domain from an elevated PowerShell session:</p>
+            <pre><code>Test-Connection 192.0.2.10
+Resolve-DnsName ad.example
+Add-Computer -DomainName "ad.example" -Credential (Get-Credential) -Restart</code></pre>
             <p>Using <code>Get-Credential</code> prompts for the password rather than putting it in the command itself. I checked the DNS result first so a failed join would not be confused with a name-resolution problem.</p>
 
             <h2>4. Organizing accounts and targeting Group Policy</h2>
             <p>I created an <code>Enterprise</code> organizational unit with separate child OUs for workstations, users, and service accounts. After the join, I moved the computer object from the default <code>Computers</code> container into <code>Enterprise → Workstations</code>.</p>
-            <pre><code>lab.local
+            <pre><code>ad.example
 └── Enterprise
     ├── Workstations
     ├── Users
@@ -213,7 +208,7 @@ Add-Computer -DomainName "lab.local" -Credential (Get-Credential "lab\Administra
             <h2>What this lab makes possible</h2>
             <p>This build brought together isolated server and client networks, an Active Directory domain with working cross-subnet DNS, a logical OU structure, a workstation GPO, and endpoint telemetry. Each layer can now be tested independently when something does not work: routing and firewall access, DNS, domain membership, policy application, or event generation.</p>
             <p>Next, I plan to centralize the Sysmon data with a Wazuh agent and use authorized, isolated simulations to evaluate what the telemetry detects. That will turn the workstation's local event log into a starting point for broader monitoring and detection practice.</p>
-            <p>For the broader virtualization and network layout, see the <a href="project-homelab.html">homelab project page</a> and my post on <a href="blog-post-homelab.html">building a segmented Proxmox homelab</a>.</p>
+            <p>For the broader virtualization and network layout, see the <a href="project-homelab.html">homelab project page</a> and my post on <a href="blog-post-homelab.html">building a segmented Proxmox homelab</a>. For the household edge, see <a href="blog-post-unifi-network-migration.html">my UniFi migration and security checks</a>.</p>
         </div>
     </article>
 

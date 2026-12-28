@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="How I migrated my home network to UniFi, preserved five OPNsense VLANs on Aruba switching and tested Wi-Fi, intrusion prevention, encrypted DNS and alerts.">
+    <meta name="author" content="Ryan Hackney">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://ryanhackney.com/blog-post-unifi-network-migration.html">
+    <meta property="og:title" content="Building a Defense-in-Depth Home Network with UniFi, Aruba and OPNsense - Ryan Hackney">
+    <meta property="og:description" content="How I migrated my home network to UniFi, preserved five OPNsense VLANs on Aruba switching and tested Wi-Fi, intrusion prevention, encrypted DNS and alerts.">
+    <meta property="og:image" content="https://ryanhackney.com/unifi-migration.svg">
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://ryanhackney.com/blog-post-unifi-network-migration.html">
+    <meta property="twitter:title" content="Building a Defense-in-Depth Home Network with UniFi, Aruba and OPNsense - Ryan Hackney">
+    <meta property="twitter:description" content="How I migrated my home network to UniFi, preserved five OPNsense VLANs on Aruba switching and tested Wi-Fi, intrusion prevention, encrypted DNS and alerts.">
+    <meta property="twitter:image" content="https://ryanhackney.com/unifi-migration.svg">
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Ryan Hackney">
+    <link rel="manifest" href="/site.webmanifest">
+    <title>Building a Defense-in-Depth Home Network with UniFi, Aruba and OPNsense - Ryan Hackney</title>
+    <link rel="canonical" href="https://ryanhackney.com/blog-post-unifi-network-migration.html">
+    <meta property="article:published_time" content="2026-12-27">
+    <meta property="article:section" content="Systems &amp; Networking">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --accent-primary: #ff6b35;
+            --accent-hover: #ff4500;
+            --border-color: #333;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+        body.light-mode {
+            --bg-primary: #fff;
+            --bg-secondary: #f8f9fa;
+            --text-primary: #1a1a1a;
+            --text-secondary: #555;
+            --border-color: #dee2e6;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.8;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+        }
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0.5rem 5%;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .nav-center { display: flex; justify-content: center; flex: 1 1 auto; }
+        .nav-controls { display: flex; align-items: center; gap: 0.6rem; }
+        nav ul { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+        nav a { color: var(--accent-primary); text-decoration: none; }
+        nav a:hover { color: var(--accent-hover); }
+        .theme-toggle, .cart-btn { color: var(--text-primary); background: transparent; border: 0; cursor: pointer; }
+        .hamburger { display: none; flex-direction: column; gap: 4px; padding: 0.5rem; background: transparent; border: 0; cursor: pointer; }
+        .hamburger-line { width: 24px; height: 2px; background: var(--text-primary); }
+        .sr-only {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: -1px !important;
+            overflow: hidden !important;
+            clip: rect(0, 0, 0, 0) !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+        }
+        .blog-post { margin-top: 4rem; margin-bottom: 4rem; }
+        .back-link { display: inline-block; margin-bottom: 2rem; color: var(--accent-primary); font-weight: 600; }
+        .blog-post h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.2; margin-bottom: 1rem; }
+        .blog-meta { margin-bottom: 2rem; padding-bottom: 1rem; color: var(--text-secondary); border-bottom: 2px solid var(--border-color); }
+        .blog-content { font-size: 1.08rem; }
+        .blog-content p, .blog-content li { color: var(--text-secondary); }
+        .blog-content h2 { margin: 2rem 0 1rem; }
+        .blog-content h3 { margin: 1.5rem 0 0.75rem; }
+        .blog-content ul { padding-left: 2rem; }
+        .blog-content li { margin-bottom: 0.5rem; }
+        .blog-content a { color: var(--accent-primary); }
+        .blog-content figure { margin: 2rem 0; }
+        .blog-content figure img { display: block; width: 100%; height: auto; border-radius: 12px; }
+        .blog-content figcaption { margin-top: 0.75rem; color: var(--text-secondary); font-size: 0.9rem; text-align: center; }
+        .highlight-box {
+            margin: 2rem 0;
+            padding: 1.25rem 1.5rem;
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 0 8px 8px 0;
+        }
+        footer {
+            padding: 2rem 5%;
+            text-align: center;
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+        }
+        .social-links { display: flex; justify-content: center; gap: 1rem; margin-top: 0.75rem; }
+        .social-links a { color: var(--accent-primary); }
+        @media (max-width: 768px) {
+            .nav-center {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                padding: 1rem 5%;
+                background: var(--bg-secondary);
+            }
+            .nav-center.active { display: block; }
+            .nav-center ul { flex-direction: column; gap: 0.75rem; padding: 0; }
+            .hamburger { display: flex; }
+            .blog-post { margin-top: 2rem; margin-bottom: 2rem; }
+        }
+        .blog-content { overflow-wrap: anywhere; }
+        .blog-content figure img { max-width: 620px; margin: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 2rem 0; font-size: 0.97rem; }
+        caption { text-align: left; color: var(--text-secondary); margin-bottom: .6rem; }
+        th, td { padding: .65rem; border-bottom: 1px solid var(--border-color); text-align: left; }
+        thead, pre { background: var(--bg-secondary); }
+        thead th { border-bottom: 2px solid var(--accent-primary); }
+        tr > :last-child { text-align: right; width: 35%; }
+        tbody th { font-weight: 400; }
+        pre { padding: 1rem; white-space: pre-wrap; border-left: 3px solid var(--accent-primary); }
+        code { font-size: .94em; }
+        .light-mode article a, .light-mode nav a, .light-mode footer a { color: #a4340b; }
+    </style>
+    <link rel="stylesheet" href="content-layout.css">
+</head>
+<body>
+    <article class="blog-post">
+        <a href="index.html#blog" class="back-link">← Back to Blog</a>
+        <h1>Building a Defense-in-Depth Home Network with UniFi, Aruba and OPNsense</h1>
+        <div class="blog-meta">
+            <strong>Published:</strong> <time datetime="2026-12-27">December 27, 2026</time> • <strong>Category:</strong> Systems &amp; Networking • <strong>Read Time:</strong> 9 min
+        </div>
+
+        <div class="blog-content">
+            <p>I wanted to be able to shut down my Dell Precision 7810 in the middle of a networking experiment and still have internet access to look up what I had just broken. That requirement ruled out an otherwise convenient option for my home network. I already had a capable firewall running in Proxmox, but making it the household gateway would tie every device in the house to that server.</p>
+
+            <h2>What I needed to keep working</h2>
+            <p>My ASUS Wi-Fi 6 router handled household traffic. A virtualized OPNsense firewall sat downstream and routed between five lab VLANs. Two static routes on the ASUS pointed back through OPNsense so I could reach management interfaces and server applications from the household network. Those two entries were easy to overlook. I could replace the router, get a successful internet speed test and still lose access to Proxmox.</p>
+            <p>I wanted to keep that division of responsibilities and get more practice administering the kind of commercial equipment I encounter in MSP work. I considered FortiGate, Cisco Meraki, the UniFi Dream Machine and higher-performance UniFi gateways. My internet service was 500 Mbps down and roughly 20 Mbps up. The <a href="https://techspecs.ui.com/unifi/cloud-gateways/ucg-ultra">Cloud Gateway Ultra</a> had a manufacturer rating of 1 Gbps with IDS/IPS, enough for that connection. I could manage it and the access point in UniFi Network, run the standard security features without a mandatory subscription and keep a low-power physical gateway online independently of the server.</p>
+            <p>My project budget was about $142 for the gateway and $109 for a <a href="https://techspecs.ui.com/unifi/wifi/u7-lite">U7 Lite Wi-Fi 7 access point</a>, roughly $251 before tax at the time. I already owned an Aruba 2930F 48-port PoE+ switch. Its gigabit ports limit the AP’s 2.5 GbE uplink to 1 Gbps, but that still exceeds my internet download speed. Faster local transfers could change that calculation. For now, the Aruba also supplies 802.3at PoE+, saving me an injector.</p>
+            <figure>
+                <img src="unifi-migration.svg" alt="Before, an ASUS router provided household Wi-Fi. After, a UniFi gateway feeds Aruba switching and a wired U7 Lite. OPNsense stays downstream in both designs.">
+                <figcaption>The household gateway changed. The lab retained its own firewall and routing policies.</figcaption>
+            </figure>
+
+            <h2>Building a temporary network on the same switch</h2>
+            <p>During my <a href="blog-post-homelab.html">original homelab build</a>, a VLAN change cost me access to the host over Wi-Fi. This time I connected a laptop directly to the Aruba management VLAN. That gave me a way to administer the switch even while I was changing the path my normal wireless connection used.</p>
+            <p>I backed up the ASUS, Aruba and OPNsense configurations. I compared the Aruba CLI output with the Proxmox network configuration files, Windows networking tools and OPNsense interface assignments. I checked VLAN membership, the dedicated management interface, virtual bridges and all four members of the LACP bond. I also identified which device issued DHCP leases, what clients used as their gateway and where the ASUS sent traffic for each lab route.</p>
+            <p>That inventory defined my rollback plan. I could put the ASUS back in service with its saved configuration and restore the switch configuration if necessary. Keeping the virtual machines, bridges and firewall interfaces in place meant I wouldn’t have to undo changes inside Proxmox at the same time.</p>
+            <p>I assigned two unused Aruba ports to a temporary staging VLAN, shown here as VLAN 200. I connected the UniFi WAN behind the ASUS, then plugged the UniFi LAN and the U7 Lite into those isolated ports. The AP powered up over Ethernet. I completed setup, installed firmware updates, adopted the AP and tested a temporary wireless network and its coverage while the original household network stayed operational.</p>
+            <p>There were two separate addressing problems to avoid. At Layer 2 the staging VLAN kept DHCP broadcasts away from household devices. At Layer 3 the gateway still needed distinct IP networks on its WAN and LAN. Reusing the household subnet on the new LAN while the WAN was still connected to the ASUS would have put overlapping networks on both sides of the gateway.</p>
+
+            <h2>Moving the modem and restoring the routes</h2>
+            <p>I disconnected the UniFi WAN from the ASUS and moved the Spectrum modem connection to the UniFi WAN. Only then did I restore the original household subnet and gateway address on the UniFi LAN. I reserved the OPNsense WAN address in DHCP so the next hop for my two static routes would stay predictable.</p>
+            <p>I recreated the management and server routes through that address. A static route tells the gateway where to forward a packet. OPNsense still decides whether the traffic is permitted. I had no reason to add routes for every lab segment just because I could see them in the firewall configuration.</p>
+            <p>Before combining the networks I disconnected the ASUS. Otherwise two devices could claim the same gateway address and answer DHCP requests. From the wired management laptop I returned the staging ports to the household VLAN and removed the temporary VLAN. I restored the original wireless network name and compatible authentication settings to simplify reconnection, then checked routing, DNS, internet access and the lab applications.</p>
+
+            <h2>Why a good signal still gave me 270 Mbps</h2>
+            <p>The gateway speed test gave me a useful baseline. I compared it with a desktop and a phone, moved closer to the AP and used WiFiman to check signal levels. Even with the AP in the basement, I saw roughly −50 to −60 dBm upstairs. I held off on buying another access point.</p>
+            <table>
+                <caption>Observed internet speed tests, rounded</caption>
+                <thead><tr><th scope="col">Test</th><th scope="col">Download</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Gateway (about 20 Mbps up)</th><td>500 Mbps</td></tr>
+                    <tr><th scope="row">Desktop over Wi-Fi</th><td>270 Mbps</td></tr>
+                    <tr><th scope="row">Phone over Wi-Fi</th><td>378–400 Mbps</td></tr>
+                    <tr><th scope="row">Phone near the AP</th><td>420 Mbps</td></tr>
+                    <tr><th scope="row">Later wireless test at 80 MHz, IPS enabled</th><td>500 Mbps</td></tr>
+                </tbody>
+            </table>
+            <p>In PowerShell I ran <code>netsh wlan show interfaces</code>. My desktop’s RZ608 Wi-Fi 6E 80 MHz adapter had negotiated WPA3-Personal and 802.11ax on 5 GHz. The signal was around −63 dBm and the initial PHY rate was 573.5 Mbps. That rate describes the radio link. Protocol overhead, contention for airtime and retransmissions all affect how much application data gets through.</p>
+            <p>The AP was using a 40 MHz channel on 5 GHz. I changed it to 80 MHz and retested. Subsequent tests reached about 500 Mbps, including with intrusion prevention enabled. I can’t attribute the final result to a particular client or promise that speed throughout the house. A wider channel gives a compatible client more usable spectrum but leaves fewer non-overlapping choices and more opportunity for interference. I’d repeat the measurements in a busier RF environment.</p>
+
+            <h2>What the edge firewall can see</h2>
+            <p>I enabled device and traffic identification and configured intrusion prevention in Notify and Block mode. An IDS detects matching traffic and reports it. An IPS can also intervene and block it. I observed about 33,664 available threat signatures during configuration and configured signature updates. I used the included features without buying CyberSecure Enhanced.</p>
+            <p>The signature count tells me little about what the gateway can actually inspect. HTTPS encryption hides application content from ordinary inspection, and traffic routed entirely within the lab can stay behind OPNsense. The <a href="blog-post-ad-telemetry-lab.html">Windows domain and Sysmon lab</a> gives me a different view of what happens on a workstation.</p>
+            <p>UniFi handles stateful filtering and household DHCP. I verified UPnP was off, found no unexpected port forwards and configured authenticator-based MFA for my Ubiquiti account. I kept WPA2/WPA3 mixed mode for compatibility and confirmed WPA3 negotiation on the desktop.</p>
+
+            <h2>Checking which DNS resolver answered</h2>
+            <p>My first encrypted DNS configuration included Cloudflare, Google, Cloudflare Security and Quad9. I asked for <a href="https://docs.quad9.net/FAQs/">Quad9’s protocol diagnostic</a> through my normal DNS path.</p>
+            <pre><code>Resolve-DnsName -Type TXT proto.on.quad9.net.</code></pre>
+            <p>I got <code>NXDOMAIN</code>. A direct query to Quad9 returned <code>do53-udp</code>. That established that the diagnostic was reachable over conventional UDP DNS on port 53. It didn’t tell me which upstream had answered the first request.</p>
+            <p>I removed the other predefined providers and selected Quad9’s filtered DNS-over-HTTPS resolver for malicious-domain filtering. Household clients still received the gateway as their DNS server through DHCP. I explicitly queried that gateway, represented here by a documentation address.</p>
+            <pre><code>Resolve-DnsName -Type TXT proto.on.quad9.net. -Server 192.0.2.1</code></pre>
+            <p>The answer was <code>doh</code>. This query reached Quad9 over HTTPS. That verifies the upstream leg for this request. The client-to-gateway leg can still use ordinary DNS, and individual applications or devices may choose their own resolvers.</p>
+
+            <h2>Waiting for the alarm</h2>
+            <p>I placed the built-in honeypot on an unused household address and configured an Alarm Manager trigger for unexpected connections. From an authorized local workstation I confirmed TCP connectivity. At that point I knew the endpoint was listening, but I still didn’t know if I would hear about a connection.</p>
+            <p>About a minute later the alert arrived. That second observation completed the test of detection and notification. I generated the event locally as part of the deployment.</p>
+
+            <h2>Securing the switch management interface</h2>
+            <p>The Aruba already had a management VLAN and SSH. Its web interface still used unencrypted HTTP, HTTPS was disabled and there was no web certificate. I also found the default public SNMP community with restricted write access, legacy SSH algorithms and no authorized-manager restrictions.</p>
+            <p>Using the ArubaOS-Switch CLI, I generated a self-signed 2048-bit RSA certificate, enabled HTTPS on TCP 443 and verified I could administer the switch over HTTPS before disabling HTTP. A browser can warn even when the traffic is encrypted because it has no trusted issuer to vouch for that self-signed certificate. I still need a way to establish trust across my devices.</p>
+            <p>I removed the default SNMP community and verified the list was empty. I retained SSH access and checked that switching, PoE, VLANs and link aggregation continued working.</p>
+
+            <h2>Checking both sides of the migration</h2>
+            <table>
+                <caption>24 ICMP replies across six destinations, zero loss during this check</caption>
+                <thead><tr><th scope="col">Destination</th><th scope="col">Approx. mean round trip</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">UniFi gateway</th><td>3 ms</td></tr>
+                    <tr><th scope="row">OPNsense WAN</th><td>4 ms</td></tr>
+                    <tr><th scope="row">OPNsense management</th><td>5 ms</td></tr>
+                    <tr><th scope="row">Proxmox</th><td>4 ms</td></tr>
+                    <tr><th scope="row">Aruba switch</th><td>5 ms</td></tr>
+                    <tr><th scope="row">External host</th><td>20 ms</td></tr>
+                </tbody>
+            </table>
+            <p>Household DNS worked and I could reach the existing lab services. All four LACP members were operating and the five lab VLANs remained in place. The <a href="project-homelab.html">current architecture diagram</a> shows why household traffic can continue when Proxmox is offline. These checks capture one point in time. They don’t establish long-term availability or certify the security of the network.</p>
+
+            <h2>Future work</h2>
+            <ul>
+                <li>Audit OPNsense inter-VLAN rules, test Attack Lab isolation from household infrastructure and evaluate a dedicated transit VLAN. Separate household IoT and guest devices into their own VLANs.</li>
+                <li>Remove legacy SSH algorithms, limit switch administration to authorized devices and deploy SNMPv3. Build an internal certificate authority and assign local DNS names.</li>
+                <li>Deploy Zabbix for infrastructure monitoring and Wazuh for centralized security monitoring. Forward UniFi, OPNsense and Aruba events and build dashboards and alert workflows.</li>
+            </ul>
+            <h2>What I’ll take back to MSP work</h2>
+            <p>My electrical and computer engineering degree at The Ohio State University taught me to think about what a measurement actually represents. My experience in MSP support has given me a practical reason to ask that question before closing a ticket. A successful speed test could have missed two broken routes. A successful TCP connection could have hidden a missing alarm. The most useful habit I took from this migration was deciding in advance what evidence would show that each service still worked for the person using it.</p>
+        </div>
+    </article>
+
+    <footer>
+        <p>&copy; 2026 Ryan Hackney. All rights reserved.</p>
+        <div class="social-links">
+            <a href="https://www.instagram.com/rhackn3y/">Instagram</a>
+            <a href="https://x.com/Hackn3y">Twitter</a>
+            <a href="https://www.linkedin.com/in/ryan-hackney-0b9230132/">LinkedIn</a>
+        </div>
+    </footer>
+    <script src="js/header.js"></script>
+    <script src="js/theme.js"></script>
+</body>
+</html>

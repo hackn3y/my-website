@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" role="img" aria-labelledby="title desc">
+  <title id="title">Household routing before and after migration</title>
+  <desc id="desc">The ASUS router and its Wi-Fi were replaced by the Cloud Gateway Ultra and U7 Lite. Both gateway designs have two routes via OPNsense for management and server access.</desc>
+  <style>
+    text { text-anchor: middle; font: 600 17px system-ui, sans-serif; fill: #f4f6fa; }
+    .detail { font-size: 15px; font-weight: 450; fill: #d5dce6; }
+    .label { fill: #ff975e; font-size: 15px; letter-spacing: 1px; }
+    .wire, .route { fill: none; stroke: #ff874c; stroke-width: 2.5; }
+    .route { stroke: #71daca; stroke-dasharray: 5 4; }
+    .node { fill: #202631; stroke: #68758a; }
+    .edge { fill: #34241e; stroke: #ff874c; }
+    .lab { fill: #122e31; stroke: #71daca; }
+  </style>
+  <rect width="420" height="300" rx="12" fill="#101419"/>
+  <path class="wire" d="M109 104V128M311 104V128"/>
+  <path class="route" d="M109 104V115H210V222M311 104V115H210"/>
+  <text class="label" x="109" y="27">BEFORE</text>
+  <text class="label" x="311" y="27">AFTER</text>
+  <g transform="translate(15 42)">
+    <rect width="188" height="62" rx="8" class="edge"/>
+    <text x="94" y="25.5">ASUS</text>
+    <text x="94" y="46.5" class="detail">Router + Wi-Fi 6</text>
+  </g>
+  <g transform="translate(217 42)">
+    <rect width="188" height="62" rx="8" class="edge"/>
+    <text x="94" y="25.5">UniFi</text>
+    <text x="94" y="46.5" class="detail">Cloud Gateway Ultra</text>
+  </g>
+  <g transform="translate(15 128)">
+    <rect width="183" height="58" rx="8" class="node"/>
+    <text x="91.5" y="23.5">Household</text>
+    <text x="91.5" y="44.5" class="detail">Built-in Wi-Fi</text>
+  </g>
+  <g transform="translate(222 128)">
+    <rect width="183" height="58" rx="8" class="node"/>
+    <text x="91.5" y="23.5">Household</text>
+    <text x="91.5" y="44.5" class="detail">Aruba → U7 Lite</text>
+  </g>
+  <rect x="66" y="191" width="288" height="24" fill="#101419"/>
+  <text x="210" y="209" class="detail">Two static routes in either design</text>
+  <g transform="translate(15 222)">
+    <rect width="390" height="62" rx="8" class="lab"/>
+    <text x="195" y="25.5">OPNsense · Lab firewall</text>
+    <text x="195" y="46.5" class="detail">Management and server networks</text>
+  </g>
+</svg>

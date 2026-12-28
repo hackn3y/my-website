@@ -1,75 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
-  <title id="title">Segmented virtualized homelab</title>
-  <desc id="desc">A Proxmox server connects through a managed switch and firewall to segmented networks, virtual machines, and local AI services.</desc>
-  <defs>
-    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#101216"/>
-      <stop offset="1" stop-color="#20242b"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#ff6b35"/>
-      <stop offset="1" stop-color="#ff9b57"/>
-    </linearGradient>
-    <style>
-      .label { fill: #f3f4f6; font: 600 24px system-ui, sans-serif; }
-      .detail { fill: #b8bec8; font: 18px system-ui, sans-serif; }
-      .small { fill: #d8dde5; font: 16px system-ui, sans-serif; }
-      .box { fill: #191d24; stroke: #454b56; stroke-width: 2; }
-      .line { fill: none; stroke: url(#accent); stroke-width: 4; }
-    </style>
-  </defs>
-  <rect width="1200" height="675" rx="24" fill="url(#background)"/>
-  <path d="M0 520H1200" stroke="#ff6b35" stroke-opacity=".18" stroke-width="2"/>
-  <text x="64" y="76" fill="#ff8c42" font-family="system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="3">HOMELAB / LOCAL AI</text>
-  <text x="64" y="122" class="label" font-size="32">Virtualized infrastructure, segmented by design</text>
-
-  <rect x="70" y="220" width="250" height="160" rx="16" class="box"/>
-  <text x="195" y="270" text-anchor="middle" class="label">Proxmox VE</text>
-  <text x="195" y="308" text-anchor="middle" class="detail">Dell Precision 7810</text>
-  <text x="195" y="340" text-anchor="middle" class="small">VMs · GPU passthrough</text>
-  <path d="M320 300H425" class="line"/>
-
-  <rect x="425" y="220" width="250" height="160" rx="16" class="box"/>
-  <text x="550" y="270" text-anchor="middle" class="label">OPNsense + Aruba</text>
-  <text x="550" y="308" text-anchor="middle" class="detail">Firewall · managed switch</text>
-  <text x="550" y="340" text-anchor="middle" class="small">Five VLANs</text>
-  <path d="M675 300H780" class="line"/>
-
-  <rect x="780" y="180" width="350" height="240" rx="16" class="box"/>
-  <text x="955" y="224" text-anchor="middle" class="label">Virtual services</text>
-  <text x="825" y="274" class="small">Jellyfin · NFS media</text>
-  <text x="825" y="316" class="small">Ollama · Open WebUI</text>
-  <text x="825" y="358" class="small">Windows Server · Kali</text>
-  <g fill="#ff6b35">
-    <circle cx="1090" cy="268" r="7"/>
-    <circle cx="1090" cy="310" r="7"/>
-    <circle cx="1090" cy="352" r="7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 956" role="img" aria-labelledby="title desc">
+  <title id="title">Household edge and virtualized lab</title>
+  <desc id="desc">Internet through the Spectrum modem reaches UniFi, then the Aruba switch. Household wired and wireless devices bypass the virtual firewall. A powerline adapter can connect at the gateway. Separate management and aggregated data links reach Proxmox. OPNsense routes five lab VLANs.</desc>
+  <style>
+    text { text-anchor: middle; font: 600 17px system-ui, sans-serif; fill: #f4f6fa; }
+    .detail { font-size: 15px; font-weight: 450; fill: #d5dce6; }
+    .label { fill: #ff975e; font-size: 15px; letter-spacing: 1px; }
+    .wire, .route { fill: none; stroke: #ff874c; stroke-width: 2.5; }
+    .route { stroke: #71daca; stroke-dasharray: 5 4; }
+    .node { fill: #202631; stroke: #68758a; }
+    .edge { fill: #34241e; stroke: #ff874c; }
+    .lab { fill: #122e31; stroke: #71daca; }
+  </style>
+  <rect width="420" height="956" rx="12" fill="#101419"/>
+  <text class="label" x="210" y="28">INTERNET  →  SPECTRUM MODEM</text>
+  <path class="wire" d="M210 36V49M135 112V134M256 80H277M312 197V219M145 197V232M62 197V338H13V375M211 197V330H216V375"/>
+  <g transform="translate(12 49)">
+    <rect width="244" height="63" rx="8" class="edge"/>
+    <text x="122" y="26">Cloud Gateway Ultra</text>
+    <text x="122" y="47" class="detail">Household firewall · DHCP</text>
   </g>
-
-  <g transform="translate(70 470)">
-    <rect width="190" height="82" rx="12" fill="#242a33"/>
-    <text x="95" y="34" text-anchor="middle" class="small">Management</text>
-    <text x="95" y="60" text-anchor="middle" class="detail">VLAN 10</text>
+  <g transform="translate(277 49)">
+    <rect width="131" height="63" rx="8" class="node"/>
+    <text x="65.5" y="26">Powerline</text>
+    <text x="65.5" y="47" class="detail">LAN option</text>
   </g>
-  <g transform="translate(290 470)">
-    <rect width="190" height="82" rx="12" fill="#242a33"/>
-    <text x="95" y="34" text-anchor="middle" class="small">Servers</text>
-    <text x="95" y="60" text-anchor="middle" class="detail">VLAN 20</text>
+  <g transform="translate(12 134)">
+    <rect width="396" height="63" rx="8" class="edge"/>
+    <text x="198" y="26">Aruba 2930F PoE+</text>
+    <text x="198" y="47" class="detail">Household LAN and VLAN switching</text>
   </g>
-  <g transform="translate(510 470)">
-    <rect width="190" height="82" rx="12" fill="#242a33"/>
-    <text x="95" y="34" text-anchor="middle" class="small">Clients</text>
-    <text x="95" y="60" text-anchor="middle" class="detail">VLAN 30</text>
+  <g transform="translate(78 232)">
+    <rect width="126" height="62" rx="8" class="node"/>
+    <text x="63" y="26">Wired</text>
+    <text x="63" y="47" class="detail">Household</text>
   </g>
-  <g transform="translate(730 470)">
-    <rect width="190" height="82" rx="12" fill="#242a33"/>
-    <text x="95" y="34" text-anchor="middle" class="small">Attack lab</text>
-    <text x="95" y="60" text-anchor="middle" class="detail">VLAN 40</text>
+  <g transform="translate(225 219)">
+    <rect width="183" height="62" rx="8" class="node"/>
+    <text x="91.5" y="25.5">U7 Lite</text>
+    <text x="91.5" y="46.5" class="detail">Gigabit PoE+</text>
   </g>
-  <g transform="translate(950 470)">
-    <rect width="180" height="82" rx="12" fill="#242a33"/>
-    <text x="90" y="34" text-anchor="middle" class="small">DMZ</text>
-    <text x="90" y="60" text-anchor="middle" class="detail">VLAN 50</text>
+  <g transform="translate(225 303)">
+    <rect width="183" height="52" rx="8" class="node"/>
+    <text x="91.5" y="31">Wireless devices</text>
   </g>
-  <text x="600" y="620" text-anchor="middle" fill="#9da5b1" font-family="system-ui, sans-serif" font-size="17">Build · troubleshoot · recover · document</text>
+  <path class="route" d="M312 281V303"/>
+  <rect x="8" y="375" width="404" height="565" rx="12" fill="#172029" stroke="#647385"/>
+  <path class="wire" d="M13 375V395H110V411M216 375V395H309V411M110 437V453M309 437V453"/>
+  <text class="detail" x="110" y="429">Dedicated NIC</text>
+  <text class="detail" x="309" y="429">4 × 1 GbE LACP</text>
+  <g transform="translate(19 453)">
+    <rect width="182" height="63" rx="8" class="node"/>
+    <text x="91" y="26">Management</text>
+    <text x="91" y="47" class="detail">Dedicated bridge</text>
+  </g>
+  <g transform="translate(219 453)">
+    <rect width="182" height="63" rx="8" class="node"/>
+    <text x="91" y="26">VLAN-aware</text>
+    <text x="91" y="47" class="detail">Linux bridge</text>
+  </g>
+  <path class="route" d="M310 516V542M310 604V629M110 516V629M310 529H406V766H315V782M105 782V766H315"/>
+  <g transform="translate(219 542)">
+    <rect width="182" height="62" rx="8" class="lab"/>
+    <text x="91" y="25.5">OPNsense</text>
+    <text x="91" y="46.5" class="detail">Lab firewall</text>
+  </g>
+  <g transform="translate(19 629)">
+    <rect width="382" height="82" rx="8" class="lab"/>
+    <text x="191" y="25">Five routed lab VLANs</text>
+    <text x="191" y="46" class="detail">Management · Servers · Clients</text>
+    <text x="191" y="67" class="detail">Attack Lab · DMZ</text>
+  </g>
+  <text class="label" x="210" y="747">VIRTUAL MACHINES</text>
+  <g transform="translate(19 782)">
+    <rect width="182" height="110" rx="8" class="node"/>
+    <text x="91" y="28.5">Ubuntu Server</text>
+    <text x="91" y="49.5" class="detail">Docker services</text>
+    <text x="91" y="70.5" class="detail">RTX 3060 passthrough</text>
+    <text x="91" y="91.5" class="detail">Local AI · 12 GB</text>
+  </g>
+  <g transform="translate(219 782)">
+    <rect width="182" height="110" rx="8" class="node"/>
+    <text x="91" y="28.5">Windows Server</text>
+    <text x="91" y="49.5" class="detail">AD · Windows 11</text>
+    <text x="91" y="70.5" class="detail">Kali Linux</text>
+    <text x="91" y="91.5" class="detail">Security testing</text>
+  </g>
+  <text class="label" x="210" y="924">DELL PRECISION 7810 · PROXMOX VE</text>
 </svg>
