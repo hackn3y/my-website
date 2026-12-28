@@ -649,9 +649,9 @@
         }
 
         .featured-badge {
-            position: absolute;
-            top: 1rem;
-            right: 1rem;
+            display: block;
+            width: fit-content;
+            margin: -1rem -1rem 1rem auto;
             background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
             color: white;
             padding: 0.4rem 0.9rem;
@@ -661,20 +661,6 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
             box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
-        }
-
-        .bw16-card .featured-badge {
-            position: static;
-            display: inline-block;
-            margin-bottom: 1rem;
-        }
-
-        .project-card.bw16-card h3, .bw16-card .project-link, .bw16-card .read-more {
-            color: color-mix(in srgb, var(--accent-primary) 55%, var(--text-primary));
-        }
-
-        .bw16-card .tag, .bw16-card .featured-badge {
-            background: color-mix(in srgb, var(--accent-primary) 65%, black);
         }
 
         .project-card:hover {
@@ -1633,7 +1619,7 @@
                     <span class="project-link">View Details →</span>
                 </a>
 
-                <a href="project-bruce-bw16.html" class="project-card bw16-card" data-category="featured embedded">
+                <a href="project-bruce-bw16.html" class="project-card" data-category="featured embedded">
                     <span class="featured-badge">Featured</span>
                     <h3>Bruce-BW16 — Dual-Band Wi-Fi Scanner</h3>
                     <p>I added 5 GHz Wi-Fi discovery to Bruce on the LILYGO T-Embed CC1101 Plus. All five modes passed over I²C in stable v0.8.4. In v0.9.5 I verified BW16 USB serial on Windows. T-Embed host testing is pending.</p>
@@ -1851,7 +1837,7 @@
                     </a>
                 </article>
                 <article class="blog-card">
-                    <a href="blog-post-bruce-bw16.html" class="card-link bw16-card">
+                    <a href="blog-post-bruce-bw16.html" class="card-link">
                         <img src="bruce-bw16.png" alt="T-Embed connected by I²C to a separately powered BW16 radio" loading="lazy" style="object-fit: contain; background: #101010">
                         <div class="blog-card-content">
                             <h3>Adding 5 GHz Wi-Fi to a Handheld Cybersecurity Tool</h3>
